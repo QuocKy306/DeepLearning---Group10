@@ -1,0 +1,7 @@
+datasets:
+  kvasir:   {images: data/raw/k384/images, masks: data/raw/k384/masks, role: source, unit: cụm ảnh gần trùng}
+  clinicdb: {images: data/raw/clinicdb/images, masks: data/raw/clinicdb/masks, role: external, unit: chuỗi video (tái dựng)}
+  colondb:  {images: data/raw/colondb/images, masks: data/raw/colondb/masks, role: external, unit: cụm tái dựng, version: "380 ảnh (gói PraNet)"}
+  etis:     {images: data/raw/etis/images, masks: data/raw/etis/masks, role: external, unit: cụm tái dựng}
+  cvc300:   {images: data/raw/cvc300/images, masks: data/raw/cvc300/masks, role: check, unit: cụm tái dựng}
+  negatives: {images: data/raw/negatives/images, masks: null, role: negatives, unit: cụm tái dựng, version: "HyperKvasir: cecum, retroflex-rectum, bbps-2-3 (150 ảnh mỗi lớp)"}

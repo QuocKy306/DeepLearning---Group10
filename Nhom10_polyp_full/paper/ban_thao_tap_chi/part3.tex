@@ -1,0 +1,170 @@
+\section{Kết quả}
+
+\subsection{Kiểm toán trùng lặp}\label{sec:audit}
+\paragraph{Hai quan hệ tập con.} Cả 196 ảnh của Kvasir-Sessile trùng tên và kích thước với ảnh trong Kvasir-SEG; độ lệch điểm ảnh tuyệt đối trung vị là 0,27/255 và mặt nạ trùng tuyệt đối. Cả 60 ảnh của CVC-300 (tập kiểm tra của EndoScene trong gói PraNet) có cặp trùng trong CVC-ColonDB, khoảng cách Hamming trung vị bằng 0. Điều này khớp với mô tả gốc rằng tập kiểm tra EndoScene được lấy từ CVC-ClinicDB và CVC-ColonDB~\cite{vazquez}. Báo cáo kết quả trên Kvasir-Sessile sau khi huấn luyện trên Kvasir-SEG, hoặc trên cả CVC-300 và CVC-ColonDB như hai bộ độc lập, là đếm trùng.
+
+\paragraph{Trùng lặp trong một bộ.} CVC-ColonDB (bản 380 ảnh) có 34 cặp ảnh trùng y hệt theo MD5, với Dice giữa hai mặt nạ từ 0,936 trở lên; ETIS có 3 cặp. Không có cặp nào nối Kvasir-SEG với ba bộ ngoài.
+
+\paragraph{Băm toàn ảnh nối nhầm.} Với băm toàn ảnh và $\tau=10$, Kvasir-SEG có 21 cụm nhiều ảnh, phần lớn là các polyp khác nhau có chung viền bát giác và ô đen ở góc (hình~\ref{fig:hash}); ở $\tau=16$ xuất hiện một cụm 762 ảnh. Với băm vùng trung tâm, kiểm tra bằng mắt toàn bộ 12 cặp ở khoảng cách 8–12 cho thấy 2 cặp là cùng một polyp (khoảng cách 8 và 11), cả hai nằm trong tập huấn luyện; 6 cặp nằm ở hai phần khác nhau của phép chia đều là polyp khác nhau. Trong phạm vi băm phát hiện được, phép chia Kvasir-SEG không có rò rỉ.
+
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{fig6_hash.png}
+\caption{Băm toàn ảnh nối hai polyp khác nhau qua khung ống soi (trái); băm vùng trung tâm nối đúng các ảnh của cùng một polyp (giữa, phải).}\label{fig:hash}\end{figure}
+
+\subsection{Sai lầm loại I theo đơn vị và phương pháp suy luận}\label{sec:simres}
+Bảng~\ref{tab:sim} và hình~\ref{fig:sim} cho thấy hai điều. Kiểm định theo ảnh bác bỏ sai @@SIM_IMG@@ số lần ở mọi số cụm. Bootstrap phân vị theo cụm, phương pháp phổ biến nhất khi người ta có tính đến cụm, vẫn bác bỏ sai @@SIM_BOOT5@@ với 5 cụm và @@SIM_BOOT9@@ với 9 cụm. CR2 và wild cluster bootstrap nằm trong khoảng @@SIM_ROBUST@@. Kiểm định hoán dấu không thể bác bỏ khi $m=5$ vì $p$ nhỏ nhất là $2/2^5$. Với CVC-ColonDB (9 cụm) và ETIS (17 cụm), chúng tôi vì vậy coi CR2 và wild bootstrap là kết quả chính, bootstrap phân vị là tham khảo.
+
+@@TAB_SIM@@
+
+\begin{figure}[ht]\centering\includegraphics[width=0.62\textwidth]{j2_sim_m.png}
+\caption{Tỉ lệ bác bỏ sai dưới giả thuyết không theo số cụm. Đường đứt: mức danh nghĩa 5\%.}\label{fig:sim}\end{figure}
+
+\subsection{Mức thổi phồng do chia theo khung}\label{sec:e9res}
+Trên 612 khung CVC-ClinicDB, Dice ngoài phần là 0,873 khi chia theo khung và 0,823 khi chia theo chuỗi. Mức thổi phồng là @@E9@@\sobo\ ($p<0{,}001$, hoán dấu theo 29 cụm); chia theo khung cho Dice cao hơn ở 28/29 cụm.
+
+\paragraph{Liều–đáp ứng.} Mức thổi phồng \emph{không} tăng theo độ giống điểm ảnh với khung huấn luyện gần nhất (bảng~\ref{tab:dose}; độ dốc @@DOSE_SLOPE@@). Dưới sơ đồ chia theo khung, chỉ 6,0\% khung có một khung huấn luyện ở khoảng cách băm $\le8$, nhưng mức thổi phồng có mặt ở mọi nhóm, kể cả nhóm xa nhất. Rò rỉ vì vậy đi qua việc \emph{cùng chuỗi} (cùng polyp, cùng bối cảnh), không qua ảnh gần trùng. Hệ quả thực hành: loại ảnh gần trùng bằng băm trước khi chia ngẫu nhiên không loại được rò rỉ.
+
+@@TAB_DOSE@@
+
+\subsection{So sánh giữa các cấu hình}\label{sec:compres}
+Bảng~\ref{tab:means} cho Dice của tám cấu hình\sobo. Bảng~\ref{tab:pooled} và hình~\ref{fig:forest} cho năm so sánh trên ba bộ ngoài gộp lại.
+
+@@TAB_MEANS@@
+
+@@TAB_POOLED@@
+
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{j1_forest.png}
+\caption{Hiệu Dice ghép cặp theo bộ dữ liệu. Thanh xám: khoảng tin cậy coi mỗi ảnh độc lập. Thanh xanh: bootstrap theo cụm. Nét đứt đỏ: CR2 với $t(m-1)$. Vùng xanh nhạt bên phải: biên minh họa $\pm0{,}02$.}\label{fig:forest}\end{figure}
+
+\paragraph{Tương quan nội cụm của hiệu ghép cặp là nhỏ đến vừa.} ICC của $D_{ci}$ nằm trong khoảng @@ICC_RANGE@@ trên tập gộp. Vì hai mô hình được đánh giá trên cùng ảnh, phần lớn tương quan nội cụm của Dice triệt tiêu trong hiệu. Tỉ số độ rộng giữa khoảng theo cụm và khoảng theo ảnh vì vậy phụ thuộc phép so sánh: @@RATIO_C3@@ cho tiền huấn luyện, nhưng chỉ @@RATIO_C4@@ cho trao đổi Lab. Ở CVC-ClinicDB, khoảng theo cụm của trao đổi Lab còn hẹp hơn khoảng theo ảnh (tỉ số 0,93), tương ứng ICC ước lượng âm nhẹ. Suy luận theo ảnh không phải lúc nào cũng quá tự tin; nó sai theo một hướng không biết trước.
+
+\paragraph{Theo từng bộ.} Bảng~\ref{tab:byset} cho kết quả CR2 và wild bootstrap. Ở CVC-ColonDB, với 9 cụm, không so sánh nào trừ tiền huấn luyện đạt $p<0{,}05$, và hiệu nhỏ nhất phát hiện được ở năng lực 80\% là 0,04–0,20 Dice. Bộ này không đủ năng lực để phân biệt các cấu hình có tiền huấn luyện.
+
+@@TAB_BYSET@@
+
+\paragraph{Bất định của việc dựng cụm.} Qua mười cách dựng (bảng~\ref{tab:env}), số cụm thay đổi từ 7 đến 580. Kết luận về trao đổi Lab (không khác biệt có ý nghĩa) giữ nguyên ở cả mười cách trên cả ba bộ. Ưu thế của Transformer giữ nguyên ở CVC-ClinicDB và ETIS. Hai kết quả phụ thuộc cách dựng cụm: P3$-$P8 ở CVC-ColonDB (có ý nghĩa ở 3/10 cách) và P5$-$P4 ở ETIS (2/10, chỉ với các cách chia mịn).
+
+@@TAB_ENV@@
+
+\subsection{Màu: tương đương và phân rã}\label{sec:colour}
+\paragraph{Tương đương.} Trên tập gộp, trao đổi Lab thay đổi Dice @@C4P@@\sobo; khoảng tin cậy 90\% cho $\delta_{\min}=$ @@C4MIN@@. So với rung màu, hiệu là @@C5P@@\sobo, $\delta_{\min}=$ @@C5MIN@@ (bảng~\ref{tab:tost}). Ở biên 0,02, cả hai so sánh đạt tương đương trên tập gộp. Theo từng bộ, tương đương ở biên 0,02 chỉ đạt ở CVC-ClinicDB; ở CVC-ColonDB dữ liệu chỉ hỗ trợ biên @@C4COLMIN@@. Kết luận phù hợp với bằng chứng là: \emph{hai mô hình này tương đương trong $\pm0{,}02$ Dice trên tập gộp}; chưa thể nói điều đó cho từng bệnh viện, và chưa thể nói cho phương pháp khi chưa có nhiều seed.
+
+@@TAB_TOST@@
+
+\paragraph{Can thiệp màu trên ảnh đích.} Chuẩn hóa màu ảnh đích về thống kê Kvasir-SEG cho $R=0{,}075$ [$-$0,116; 0,222] ở CVC-ColonDB và $0{,}001$ [$-$0,149; 0,143] ở ETIS\sobo. Ở CVC-ClinicDB khoảng cách ban đầu quá nhỏ (0,036) nên $R$ không xác định ổn định. Cận trên của khoảng tin cậy là 0,22 và 0,14: dữ liệu loại trừ việc màu toàn cục giải thích hơn khoảng một phần năm khoảng cách ở CVC-ColonDB.
+
+\paragraph{Phân rã theo kích thước polyp.} Bảng~\ref{tab:gap} cho thấy phân rã chưa kết luận được. Trên tập gộp, thành phần kích thước là @@GAP_SIZE@@ trong khoảng cách @@GAP_POOL@@, tức @@GAP_SH_SRC@@ với hệ số của nguồn nhưng @@GAP_SH_TGT@@ với hệ số của đích; khoảng tin cậy chứa 0. Ở ETIS, hai lựa chọn tham chiếu cho @@GAP_ETIS_SRC@@ và @@GAP_ETIS_TGT@@. Tập nguồn chỉ có 100 ảnh và không có ảnh nào chứa polyp dưới 1\% diện tích, nên hệ số của nguồn phải ngoại suy. Điều có thể nói: polyp ở các bộ ngoài nhỏ hơn, và điều đó giải thích một phần khoảng cách; phần đó là bao nhiêu thì chưa xác định.
+
+@@TAB_GAP@@
+
+\paragraph{NSD.} Hiệu Dice$-$NSD của P3 là @@DN_IN@@ trên Kvasir-test và @@DN_OUT@@ trên tập gộp ngoài. Hai giá trị gần bằng nhau, nên chỉ báo này \emph{không} ủng hộ giả thuyết rằng khác biệt quy ước vẽ biên góp phần vào khoảng cách. Nhận định ngược lại trong bản thảo trước là sai và đã được rút.
+
+\subsection{Báo động giả trên khung không polyp}\label{sec:fp}
+Trên 450 khung không polyp của HyperKvasir, P3 khoanh một vùng vượt 0,1\% diện tích ở @@FP_P3@@ số khung\sobo; hai cấu hình CNN ở @@FP_P1@@ và @@FP_P8@@; mô hình khởi tạo ngẫu nhiên ở @@FP_P2@@. Nâng ngưỡng nhị phân lên 0,98 đưa P3 xuống 37,1\% và giảm Dice trên Kvasir-test từ 0,850 xuống 0,803. Các khung này cùng nguồn với dữ liệu huấn luyện, nên đây là báo động giả \emph{trong cùng nguồn}; con số trên bệnh viện khác chưa được đo. Thứ tự giữa Transformer và CNN đảo ngược so với Dice trên dữ liệu ngoài: cấu hình có Dice cao hơn là cấu hình báo động giả nhiều hơn.
+
+\section{Thảo luận}
+\paragraph{Đơn vị suy luận quyết định kết luận, theo cả hai hướng.} Mô phỏng cho thấy kiểm định theo ảnh sai nghiêm trọng khi có tương quan nội cụm. Dữ liệu thật cho thấy một điều tinh tế hơn: với so sánh \emph{ghép cặp}, tương quan nội cụm của hiệu nhỏ hơn nhiều so với của Dice, và tỉ số độ rộng thay đổi từ 0,93 đến 4,07 tùy phép so sánh. Không có hệ số hiệu chỉnh chung nào thay được việc suy luận theo cụm cho từng trường hợp.
+
+\paragraph{Ít cụm là ràng buộc chính, không phải ít ảnh.} CVC-ColonDB có 380 ảnh nhưng 9 cụm tái dựng (13–15 chuỗi theo mô tả gốc). Với số cụm đó, bootstrap phân vị bác bỏ sai khoảng 11\% trong mô phỏng, và hiệu nhỏ nhất phát hiện được lớn hơn phần lớn chênh lệch giữa các phương pháp trong văn liệu. Một bảng xếp hạng dựa trên bộ này phân biệt được rất ít.
+
+\paragraph{Rò rỉ theo chuỗi không phải rò rỉ ảnh trùng.} Mức thổi phồng +0,050 Dice lớn gấp nhiều lần các chênh lệch dùng để xếp hạng phương pháp, và nó không giảm ở những khung không có bản gần trùng trong tập huấn luyện. Lọc trùng bằng băm là cần nhưng không đủ; cần chia theo chuỗi hoặc theo bệnh nhân.
+
+\paragraph{Về màu.} Ba bằng chứng cùng hướng: trao đổi Lab tương đương với không can thiệp trong $\pm0{,}02$ Dice trên tập gộp; chuẩn hóa màu ảnh đích khôi phục không quá khoảng một phần năm khoảng cách; mô hình có tiền huấn luyện gần như không đổi khi dịch màu tổng hợp. Chúng tôi diễn giải thận trọng: với các mô hình cụ thể này, màu \emph{toàn cục} không phải yếu tố chính. Kết luận không bao gồm màu cục bộ, kết cấu, hay các can thiệp màu mạnh hơn.
+
+\paragraph{Hệ quả cho cách báo cáo.} (i) Đối chiếu chéo mọi tập kiểm tra với tập huấn luyện và với nhau trước khi dùng. (ii) Chia theo chuỗi hoặc bệnh nhân. (iii) Nêu đơn vị suy luận, số cụm và cỡ mẫu hiệu dụng. (iv) Với dưới khoảng 20 cụm, dùng CR2 hoặc wild cluster bootstrap. (v) Khi muốn khẳng định “không khác”, dùng kiểm định tương đương với biên đã khai. (vi) Báo cáo báo động giả trên khung không polyp cùng với Dice.
+
+\section{Hạn chế}
+\begin{enumerate}
+\item \textbf{Hai bệnh viện đích.} CVC-ClinicDB và CVC-ColonDB cùng một bệnh viện. Phương sai giữa bệnh viện không ước lượng được, và không kết quả nào khái quát sang bệnh viện khác.
+\item \textbf{Cụm tái dựng.} Bảng chuỗi chính thức của CVC-ClinicDB chưa được dùng, và các nguồn không thống nhất về số chuỗi (29 hoặc 31). Cụm của CVC-ColonDB và ETIS thô hơn số chuỗi theo mô tả gốc, làm mất năng lực kiểm định. Phân tích trên mười cách dựng cụm cho thấy các kết luận chính ổn định, nhưng không thay được cụm thật.
+\item \textbf{Rò rỉ còn lại trong Kvasir-SEG.} Băm không phát hiện cùng một polyp chụp từ góc khác. Kiểm tra bằng mắt chỉ bao phủ các cặp ở khoảng cách băm đến 12.
+\item \textbf{Đơn vị bệnh nhân.} Không bộ nào cung cấp mã bệnh nhân. Nhiều chuỗi có thể thuộc một bệnh nhân (CVC-ClinicDB: 31 chuỗi, 23 bệnh nhân theo~\cite{vazquez}), nên đơn vị độc lập thật có thể ít hơn số cụm.
+\item \textbf{Trao đổi Lab là can thiệp yếu}, giới hạn trong phạm vi màu của một nguồn. Kết quả tương đương không áp dụng cho can thiệp màu khác.
+\item \textbf{Báo động giả đo trong cùng nguồn} với dữ liệu huấn luyện, và chỉ trên ba loại khung.
+\item \textbf{Một seed, mô hình thu nhỏ.} Mọi kết quả về mô hình là sơ bộ. Hiệu giữa hai mô hình không phải hiệu giữa hai phương pháp. Ở 160 px, polyp nhỏ chịu thiệt nhiều nhất, nên thứ hạng có thể đổi ở độ phân giải đầy đủ.
+\item \textbf{Biên tương đương chọn sau.} Vì vậy bài báo cáo $\delta_{\min}$ thay cho một kết luận nhị phân duy nhất.
+\item \textbf{Ảnh đã thu nhỏ và nén lại} (384 px, JPEG), và CVC-ColonDB là bản 380 ảnh từ một gói phân phối lại.
+\end{enumerate}
+
+\section{Kết luận}
+Trên các bộ dữ liệu polyp công khai, hai bộ thường dùng làm tập kiểm tra là tập con của bộ khác, chia theo khung thổi phồng Dice khoảng 0,05 trong ước lượng sơ bộ của chúng tôi, và phương pháp suy luận phổ biến bác bỏ sai quá mức khi số chuỗi ít. Các so sánh giữa phương pháp trên những bộ này cần được đọc với đơn vị suy luận và số cụm đi kèm. Kết quả sơ bộ về màu cho thấy trao đổi thống kê Lab tương đương với không can thiệp trong $\pm0{,}02$ Dice trên dữ liệu ngoài gộp lại; cần nhiều seed và một bệnh viện đích thứ ba để khẳng định.
+
+\section*{Khai báo}
+\textbf{Dữ liệu.} Kvasir-SEG và HyperKvasir công khai theo giấy phép CC BY 4.0. CVC-ClinicDB, CVC-ColonDB và ETIS-LaribPolypDB có điều khoản sử dụng riêng; nghiên cứu dùng bản trong gói phân phối kèm PraNet. [Nhóm xác nhận việc tuân thủ điều khoản.]\quad
+\textbf{Mã nguồn.} Toàn bộ mã, file chia tập kèm mã băm SHA-256, và kết quả theo từng ảnh được nộp kèm; [liên kết công khai: nhóm điền].\quad
+\textbf{Đạo đức.} Chỉ dùng dữ liệu công khai đã ẩn danh; không thu thập dữ liệu mới.\quad
+\textbf{Tài trợ, xung đột lợi ích, đóng góp tác giả.} [Nhóm điền.]\quad
+\textbf{Sử dụng AI.} Một trợ lý AI ngôn ngữ lớn (Claude, Anthropic) được dùng để viết mã phân tích, chạy thí nghiệm ở quy mô thu nhỏ, soạn và biên tập văn bản. Các tác giả chịu trách nhiệm về nội dung; mọi con số trong bài truy được về file kết quả đi kèm.
+
+@@REFS@@
+
+\appendix
+\section{Highlights}
+\begin{itemize}
+\item Hai bộ kiểm tra polyp phổ biến là tập con của bộ khác: Kvasir-Sessile (196/196) và CVC-300 (60/60).
+\item Chia video theo khung thổi phồng Dice 0,050 so với chia theo chuỗi (ước lượng sơ bộ).
+\item Kiểm định theo ảnh bác bỏ sai hơn một nửa số lần; bootstrap phân vị vẫn sai khi dưới 20 cụm.
+\item Rò rỉ đi qua việc cùng chuỗi, không qua ảnh gần trùng: lọc trùng bằng băm là không đủ.
+\item Trao đổi màu Lab tương đương với không can thiệp trong $\pm0{,}02$ Dice trên dữ liệu ngoài (sơ bộ).
+\end{itemize}
+
+\section{Thư gửi biên tập (bản nháp)}
+Kính gửi Ban biên tập,
+
+Chúng tôi xin gửi bản thảo “Đơn vị suy luận, rò rỉ theo chuỗi và mức thổi phồng hiệu năng trong đánh giá phân đoạn polyp trên bộ dữ liệu ngoài” để xem xét đăng dưới dạng bài nghiên cứu.
+
+Bài không đề xuất mô hình mới. Nó xem xét cách các mô hình phân đoạn polyp đang được so sánh, và báo cáo ba điều mà chúng tôi cho là có ích cho người đọc của tạp chí: (1) hai bộ dữ liệu thường được dùng làm tập kiểm tra là tập con của bộ khác; (2) cách chia dữ liệu theo khung và việc coi mỗi khung là một quan sát độc lập đều có thể đổi kết luận của một phép so sánh, và phương pháp bootstrap thông dụng không đủ khi số chuỗi video ít; (3) một giả thuyết phổ biến về vai trò của màu được kiểm bằng kiểm định tương đương thay cho kiểm định khác biệt.
+
+Chúng tôi nêu rõ giới hạn: kết quả về mô hình dựa trên một seed và mô hình thu nhỏ, và được đánh dấu là sơ bộ trong toàn bài; chỉ có hai bệnh viện đích. Phần kiểm toán dữ liệu và phần mô phỏng không phụ thuộc các giới hạn đó.
+
+Bản thảo chưa được công bố hay gửi nơi khác. Mã và kết quả theo từng ảnh được nộp kèm. Một trợ lý AI được dùng trong viết mã và soạn thảo, như khai báo trong bài.
+
+Trân trọng,\\ {[tác giả liên hệ]}
+
+\section{Danh mục CLAIM và TRIPOD+AI (các mục liên quan)}
+\begin{longtable}{@{}p{0.34\textwidth}p{0.14\textwidth}p{0.46\textwidth}@{}}
+\toprule Mục & Trạng thái & Vị trí hoặc ghi chú\\ \midrule
+Mục tiêu và loại nghiên cứu & Có & Giới thiệu; nghiên cứu phương pháp, hồi cứu trên dữ liệu công khai\\
+Nguồn dữ liệu, bệnh viện, thời gian & Một phần & Bảng~\ref{tab:data}; thời gian thu thập không có trong mô tả gốc\\
+Tiêu chí chọn và loại ảnh & Có & \ref{sec:data}; loại CVC-300 và Kvasir-Sessile do trùng lặp\\
+Tiền xử lý & Có & \ref{sec:data}: thu nhỏ 384 px, nhị phân hóa mặt nạ\\
+Chuẩn tham chiếu và người gán nhãn & Một phần & Nhãn của bộ dữ liệu gốc; không có thông tin về người gán nhãn\\
+Chia dữ liệu và mức chia & Có & \ref{sec:cluster}: theo cụm; file chia kèm mã băm\\
+Cỡ mẫu và căn cứ & Có & Bảng~\ref{tab:data}; MDE trong bảng~\ref{tab:pooled}, \ref{tab:byset}\\
+Mô hình, khởi tạo, huấn luyện & Có & \ref{sec:models}\\
+Chọn mô hình và siêu tham số & Có & Theo tập kiểm định nguồn; tập kiểm tra đánh giá một lần\\
+Độ đo và lý do chọn & Có & \ref{sec:estimand}\\
+Phương pháp thống kê, độ bất định & Có & \ref{sec:infer}, \ref{sec:mult}\\
+Xử lý đa so sánh & Có & \ref{sec:mult}: phân cấp, Holm trong bậc\\
+Đánh giá trên dữ liệu ngoài & Một phần & Hai bệnh viện đích; ghi ở Hạn chế\\
+Phân tích nhóm con, công bằng & Không & Không có thông tin nhân khẩu trong dữ liệu\\
+Phân tích lỗi & Một phần & \ref{sec:fp}; phân loại lỗi tự động, chưa có nhãn thủ công\\
+Số seed, biến thiên huấn luyện & Không & Một seed; ghi ở Hạn chế\\
+Đăng ký giao thức & Không & Không có bản đăng ký kèm dấu thời gian\\
+Công bố mã và dữ liệu & Một phần & Mã nộp kèm; liên kết công khai chưa có\\
+Khai báo dùng AI & Có & Mục Khai báo\\
+\bottomrule
+\end{longtable}
+
+\section{Đề xuất hình và bảng cho bản tiếng Anh}
+\begin{longtable}{@{}p{0.13\textwidth}p{0.25\textwidth}p{0.55\textwidth}@{}}
+\toprule Mục & Loại, trục & Thông điệp một câu\\ \midrule
+Hình~\ref{fig:hash} & Lưới ảnh, ba cặp & Băm toàn ảnh nhận diện khung ống soi, không nhận diện polyp.\\
+Hình~\ref{fig:sim} & Đường; trục x: số cụm (log), trục y: tỉ lệ bác bỏ sai & Dưới 20 cụm, chỉ CR2 và wild bootstrap giữ được mức 5\%.\\
+Hình~\ref{fig:forest} & Forest; trục x: hiệu Dice; hàng: so sánh × bộ & Đơn vị suy luận đổi độ rộng khoảng tin cậy theo một hệ số không cố định.\\
+Hình liều–đáp ứng & Cột có thanh sai số; trục x: khoảng cách băm tới khung huấn luyện gần nhất & Thổi phồng có ở mọi mức độ giống: rò rỉ là theo chuỗi.\\
+Hình mới đề xuất & Sơ đồ quan hệ tập con giữa năm bộ & Hai bộ “kiểm tra” nằm trong bộ khác.\\
+Bảng~\ref{tab:pooled} & Bảng chính & Hiệu, ba loại khoảng tin cậy, ICC, $n_\mathrm{eff}$, MDE cho mỗi so sánh.\\
+Bảng~\ref{tab:tost} & Bảng tương đương & $\delta_{\min}$ cho phép người đọc áp biên của riêng họ.\\
+\bottomrule
+\end{longtable}
+
+\section{Điểm chưa chắc và dữ liệu còn thiếu}
+\begin{enumerate}
+\item Số chuỗi của CVC-ClinicDB: 29 theo trang chính thức và nhiều bài, 31 chuỗi và 23 bệnh nhân theo~\cite{vazquez}. Cần bảng chính thức để chốt.
+\item Bản 380 ảnh của CVC-ColonDB: nguồn gốc 80 ảnh thêm so với bản 300 chưa được xác minh; 34 cặp trùng có thể liên quan.
+\item Bậc tự do của CR2 dùng $m-1$; bậc tự do Satterthwaite chưa được tính.
+\item Biên tương đương cần được nhóm khai và biện minh trước khi nộp.
+\item Tài liệu tham khảo: các mục có dấu “cần xác minh DOI” chưa được kiểm tra trực tuyến.
+\item Chưa có: nhiều seed; E9 có điều khiển liều; bảng chuỗi chính thức; hồi quy Beta; thiết kế đầy đủ trên GPU; nhãn lỗi thủ công.
+\end{enumerate}
+\end{document}

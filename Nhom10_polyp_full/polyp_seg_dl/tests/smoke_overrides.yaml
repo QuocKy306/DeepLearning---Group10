@@ -1,0 +1,12 @@
+image_size: 64
+batch_size: 4
+num_workers: 0
+max_epochs: 2
+patience: 2
+warmup_epochs: 1
+amp: false
+lr_grid: [2.0e-4, 8.0e-4]
+seeds: [42, 123]
+extra_seeds: {}
+e9: {folds: 3, epochs: 1}
+stats: {bootstrap: 300, permutations: 500}

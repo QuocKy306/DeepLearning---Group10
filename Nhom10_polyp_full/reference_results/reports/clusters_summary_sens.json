@@ -1,0 +1,9 @@
+{
+  "negatives": {
+    "source": "băm cảm nhận, tau=11",
+    "n_images": 450,
+    "n_clusters": 417,
+    "mean_size": 1.079136690647482,
+    "max_size": 6
+  }
+}

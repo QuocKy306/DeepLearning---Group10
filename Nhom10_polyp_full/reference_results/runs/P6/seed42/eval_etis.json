@@ -1,0 +1,23 @@
+{
+  "n_images": 196,
+  "mdice": 0.553234598941212,
+  "miou": 0.46397236207867415,
+  "mprecision": 0.5614250529702232,
+  "mrecall": 0.6338835006880752,
+  "hd95_nonempty": 63.809077574559275,
+  "mnsd": 0.4123343528993032,
+  "hd95_diag": 102.87074344965681,
+  "empty_pred_rate": 0.09183673469387756,
+  "polyp_sensitivity": 0.5384615384615384,
+  "polyp_sensitivity_by_size": {
+    "lon": 0.96,
+    "nho": 0.23529411764705882,
+    "vua": 0.5333333333333333
+  },
+  "fp_components_per_image": 0.44387755102040816,
+  "exp": "P6",
+  "seed": 42,
+  "set": "etis",
+  "color_norm": "none",
+  "checkpoint_sha256": "af5634fdae823dbe4a736db25f81e76212003b38625c21e41b3736d9f60cc8d1"
+}

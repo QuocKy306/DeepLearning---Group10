@@ -1,0 +1,115 @@
+\section{Siêu tham số chi tiết}\label{app:hyper}
+\begin{table}[ht]
+\centering\small
+\caption[{Toàn bộ siêu tham số, khớp với configs/base.yaml và configs/experiments.yaml}]{Toàn bộ siêu tham số, khớp với \code{configs/base.yaml} và \code{configs/experiments.yaml}.}\label{tab:hyper}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+Nhóm & Siêu tham số & Giá trị\\
+\midrule
+Dữ liệu & Kích thước ảnh; nhị phân hóa mặt nạ & $352\times352$ (cố định); ngưỡng 128\\
+ & Chia Kvasir; seed chia & 80/10/10 theo cụm; 20240601\\
+ & Băm; $\tau$; $\tau_\text{sens}$ & dHash + pHash 64 bit trên 60\% vùng trung tâm; 8 (chọn bằng kiểm tra trực quan trên Kvasir-SEG); 11\\
+Huấn luyện & Bộ tối ưu; suy giảm trọng số & AdamW; $10^{-4}$\\
+ & Lưới tốc độ học; seed chọn & $\{5\times10^{-5},2\times10^{-4},8\times10^{-4}\}$; 42\\
+ & Lịch học & khởi động tuyến tính 3 epoch, cosine về 0\\
+ & Epoch tối đa; dừng sớm & 100; 15 epoch theo Dice Kvasir-val\\
+ & Lô; độ chính xác; cắt gradient & 16; hỗn hợp; 1,0\\
+ & Seed & 42, 123, 2024 (+7, 31415 cho E3, E5)\\
+Tăng cường & Hình học & lật H/V ($p=0{,}5$); xoay $90^\circ$ ($p=0{,}5$); affine ($p=0{,}5$; dịch 10\%, co 0,75–1,25, xoay $\pm30^\circ$)\\
+ & E4 rung màu & sáng, tương phản, bão hòa 0,2; sắc 0,05; $p=0{,}8$\\
+ & E5 trao đổi Lab & $p=0{,}5$; $u\sim\mathcal{U}[0{,}9;1{,}1]$; $v\sim\mathcal{U}[0{,}8;1{,}2]$\\
+ & E6 FDA & $p=0{,}5$; $\beta\sim\mathcal{U}[0{,}01;0{,}05]$\\
+ & E7 RandConv & $p=0{,}5$ mỗi lô; $k\in\{1,3,5,7\}$\\
+E9 & Phần; epoch; tốc độ học & 5; 60 cố định; lấy từ E3\\
+Đánh giá & Ngưỡng; IoU phát hiện; báo động giả & 0,5; 0,5; 0,1\% diện tích\\
+ & Dung sai NSD & 1\% đường chéo ảnh\\
+Thống kê & $B$; $R$; liệt kê đủ khi & 10\,000; 20\,000; $m\le15$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Cơ sở lý thuyết của suy luận theo cụm}\label{app:proof}
+\subsection{Hệ số thiết kế}
+Giả sử Dice của ảnh $i$ trong cụm $c$ có dạng $d_{ci}=\mu+u_c+e_{ci}$, với $u_c$ và $e_{ci}$ độc lập, $\operatorname{Var}(u)=\sigma_u^2$, $\operatorname{Var}(e)=\sigma_e^2$, và $\rho=\sigma_u^2/(\sigma_u^2+\sigma_e^2)$. Với $m$ cụm cùng cỡ $k=n/m$:
+\begin{equation}
+\operatorname{Var}(\bar d)=\frac1{n^2}\sum_c\operatorname{Var}\Big(\sum_{i\in c}d_{ci}\Big)=\frac{m\,(k^2\sigma_u^2+k\sigma_e^2)}{n^2}=\frac{\sigma_u^2+\sigma_e^2}{n}\,\big(1+(k-1)\rho\big).
+\end{equation}
+So với phương sai dưới giả định độc lập, $(\sigma_u^2+\sigma_e^2)/n$, phương sai bị nhân với $1+(k-1)\rho$~\cite{kish}, từ đó suy ra \cref{eq:neff}. Một kiểm định dùng phương sai độc lập có thống kê bị phóng đại khoảng $\sqrt{1+(k-1)\rho}$ lần. Với $k=15$ và $\rho=0{,}57$, hệ số này là 3,0, phù hợp với tỉ lệ bác bỏ sai quan sát được trong mô phỏng.
+
+\subsection{Tính hợp lệ của kiểm định hoán dấu theo cụm}
+\textbf{Mệnh đề.} Giả sử (i) các cụm độc lập với nhau, và (ii) dưới $H_0$, phân phối đồng thời của $(\mathbf{d}^A_c,\mathbf{d}^B_c)$ bất biến khi hoán đổi nhãn $A$ và $B$ trong cụm $c$. Khi đó kiểm định liệt kê đủ $2^m$ cấu hình dấu có cỡ đúng bằng $\alpha$ (với lấy mẫu ngẫu nhiên hóa tại biên), và phiên bản Monte Carlo trong \cref{eq:perm} có cỡ không vượt $\alpha$.
+
+\textbf{Chứng minh.} Từ (ii), $D_c=\sum_{i\in c}\Delta_i$ đổi dấu khi hoán nhãn, nên $D_c\overset{d}{=}-D_c$. Từ (i), vector $(\varepsilon_1D_1,\dots,\varepsilon_mD_m)$ có cùng phân phối với $(D_1,\dots,D_m)$ với mọi $\varepsilon\in\{\pm1\}^m$. Có điều kiện trên $(|D_1|,\dots,|D_m|)$, $2^m$ giá trị $T^{(\varepsilon)}$ đồng khả năng, nên hạng của $|T|$ trong số đó phân phối đều. Kiểm định dựa trên hạng vì vậy chính xác. Với phiên bản Monte Carlo, $T$ và $R$ giá trị $T^{(r)}$ hoán đổi được, nên $P\big(1+\#\{r:|T^{(r)}|\ge|T|\}\le\alpha(R+1)\big)\le\alpha$. \hfill$\square$
+
+\textbf{Nhận xét.} Giả định (ii) chặt hơn "cùng trung bình", vì nó đòi hỏi phân phối đối xứng. Khi hai mô hình khác phương sai, kiểm định vẫn gần đúng nhưng cỡ có thể lệch; mô phỏng cho cỡ thực nghiệm 4,5–7,0\%.
+
+\subsection{Bootstrap phân tầng}
+Hai tầng lấy mẫu tương ứng hai nguồn ngẫu nhiên: tầng seed phản ánh biến thiên do huấn luyện, tầng cụm phản ánh biến thiên do mẫu kiểm tra~\cite{fieldwelsh,bouthillier}. Với tập gộp, cụm được lấy mẫu trong từng bộ để giữ tỉ lệ các bộ cố định. Bootstrap phân vị có thể phủ thiếu khi $m$ nhỏ~\cite{cameron}, đúng như mô phỏng cho thấy.
+
+\section{Ánh xạ từ phương pháp sang mã nguồn}\label{app:code}
+\begin{table}[ht]
+\centering\small
+\footnotesize\caption[{Ánh xạ phương pháp sang mã nguồn}]{Mỗi thành phần phương pháp có đúng một nơi cài đặt trong kho \code{polyp\_seg\_dl}.}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+Mục & Thành phần & File\\
+\midrule
+3.1 & Kiểm tra dữ liệu, mã băm, ảnh trùng chéo bộ & \code{src/prepare\_data.py}, \code{src/hashing.py}\\
+3.2 & Chia Kvasir theo cụm; chuỗi ClinicDB; hiệu chỉnh $\tau$; cụm tập ngoài & \code{split\_kvasir.py}, \code{clinicdb\_sequences.py}, \code{build\_clusters.py}\\
+4.2–4.3 & Kiến trúc; mất mát; huấn luyện, chạy tiếp; chọn tốc độ học & \code{models.py}, \code{losses.py}, \code{train.py}, \code{select\_lr.py}\\
+4.4 & Khối hình học; E4–E7 & \code{src/dataset.py}, \code{src/color.py}\\
+4.5.1 & Độ đo theo ảnh, NSD, mức polyp; suy luận & \code{src/metrics.py}, \code{src/inference.py}\\
+4.5.2 & Bootstrap phân tầng, hoán dấu, Holm, đối chứng theo ảnh; khóa tập kiểm tra & \code{src/stats.py}, \code{src/evaluate.py}\\
+4.5.3 & Hồi quy màu; phản thực tế $R_k$; ảnh lỗi & \code{src/analysis/*.py}\\
+4.6 & Kiểm chứng bằng mô phỏng & \code{tests/test\_stats.py}\\
+5.1 & E9 & \code{src/e9\_leakage.py}\\
+— & Chạy theo giai đoạn; kiểm thử toàn quy trình; demo & \code{scripts/run\_experiments.sh}, \code{tests/smoke\_test.sh}, \code{app/app.py}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Giao thức phân tích đã khai báo và danh sách kiểm tra}\label{app:prereg}
+\begin{itemize}
+\item Câu hỏi RQ1–RQ5 và ánh xạ về H1, H2, H3a, H3b (\cref{tab:rq}); hướng kỳ vọng của từng giả thuyết.
+\item Năm so sánh C1–C5; $\alpha=0{,}05$ hai phía; Holm trong mỗi tập.
+\item Đại lượng ước lượng: hiệu mDice có trọng số theo ảnh, trung bình qua seed. Bootstrap phân tầng $B=10\,000$; hoán dấu $R=20\,000$.
+\item Danh sách checkpoint với mã băm SHA-256; mã băm commit; mã băm file chia tập và file cụm.
+\item Quy tắc cắt giảm khi thiếu tài nguyên: seed bổ sung, rồi E8, rồi E9 còn 3 phần, rồi giảm epoch tối đa; không bao giờ giảm độ phân giải.
+\item Phân tích gắn nhãn khám phá: các đường cơ sở bổ sung, Grad-CAM, t-SNE, độ nhạy ngưỡng, RQ5.
+\item Danh sách kiểm tra theo CLAIM~\cite{claim} và TRIPOD+AI~\cite{tripod}: nguồn dữ liệu, tiêu chí loại, chia theo cụm, xử lý dữ liệu thiếu, độ bất định, phân tích thất bại, khả dụng mã nguồn.
+\end{itemize}
+
+\section{Giao thức thiết kế đầy đủ trên GPU (dự kiến, chưa chạy)}\label{app:full}
+Thiết kế đầy đủ giữ nguyên câu hỏi, giả thuyết, năm so sánh C1–C5 và khung thống kê, chỉ thay quy mô:
+\begin{itemize}
+\item \textbf{Mô hình:} U-Net/ResNet-34, FPN/MiT-B2, DeepLabV3+/ResNet-50 (\cref{tab:design}); ảnh 352 px; tối đa 100 epoch, dừng sớm 15; tìm tốc độ học trên lưới ba giá trị; seed 42, 123, 2024 (thêm 7, 31415 cho E3, E5).
+\item \textbf{E9:} 5 phần mỗi sơ đồ, 60 epoch, với bảng 29 chuỗi chính thức của ClinicDB.
+\item \textbf{Đường cơ sở bổ sung} (khám phá): PraNet, Polyp-PVT (trọng số PVTv2-B2), nnU-Net (ép dùng đúng file chia qua \code{splits\_final.json}), MedSAM tinh chỉnh không cần hộp gợi ý. Mỗi mô hình huấn luyện lại dưới giao thức một nguồn.
+\item \textbf{Phân tích thêm:} Grad-CAM trên các ca thất bại ngoài miền; nhãn nguyên nhân lỗi gán thủ công cho 12 ảnh tệ nhất mỗi tập; vẽ lại nhãn khoảng 30 ảnh mỗi bộ ngoài để ước lượng trần do quy ước nhãn.
+\end{itemize}
+Mọi bước chạy bằng \code{notebooks/kaggle\_run.ipynb}; \code{scripts/fill\_results.py} sinh bảng LaTeX từ \code{reports/}. Ước lượng: vài chục giờ GPU T4, chia được cho nhiều tài khoản. Nếu kết quả trên GPU khác quy mô thu nhỏ, cả hai được báo cáo song song.
+
+\section{Quy trình tái lập}\label{app:repro}
+{\small\begin{verbatim}
+git clone <kho mã nguồn> polyp_seg_dl && cd polyp_seg_dl
+pip install -r requirements.txt
+bash tests/smoke_test.sh                  # cần thấy: KIỂM THỬ NHANH: ĐẠT
+bash scripts/run_experiments.sh data      # index, EDA, chia tập, cụm
+bash scripts/run_experiments.sh lrsearch
+bash scripts/run_experiments.sh main      # E1..E8 x 3 seed
+bash scripts/run_experiments.sh e9
+bash scripts/run_experiments.sh eval_val
+bash scripts/run_experiments.sh stats_val
+#  --- họp chốt cấu hình theo giao thức đã khai báo ---
+bash scripts/run_experiments.sh test      # đúng một lần; cần gõ XAC NHAN
+bash scripts/run_experiments.sh stats_test
+bash scripts/run_experiments.sh analysis
+\end{verbatim}}
+Các cơ chế bảo vệ đã được kiểm thử trên dữ liệu giả:
+\begin{itemize}
+\item Đánh giá tập kiểm tra bị từ chối nếu thiếu \code{--confirm\_test}, và bị từ chối khi đánh giá lần hai.
+\item File chia tập bị sửa thì huấn luyện và đánh giá dừng lại.
+\item Ngắt giữa chừng rồi \code{--resume} chạy tiếp đúng từ epoch tiếp theo.
+\item Lần chạy đã hoàn tất không bao giờ bị ghi đè.
+\item Cùng seed và cùng khởi tạo cho kết quả giống hệt nhau.
+\end{itemize}

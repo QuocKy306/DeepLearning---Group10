@@ -1,0 +1,109 @@
+\section{Dữ liệu và phương pháp}
+
+\subsection{Dữ liệu và nguồn gốc}\label{sec:data}
+Bảng~\ref{tab:data} liệt kê các bộ dữ liệu. Hai điểm quyết định cách diễn giải. Thứ nhất, CVC-ClinicDB và CVC-ColonDB cùng đến từ Hospital Clínic, Barcelona; nhóm tác giả đã gộp chúng thành một bộ 912 ảnh của 36 bệnh nhân~\cite{vazquez}. Chỉ ETIS-LaribPolypDB đến từ một bệnh viện khác (Lariboisière, Paris). Vì vậy nghiên cứu có \emph{hai bệnh viện đích}, và chúng tôi dùng thuật ngữ “bộ dữ liệu ngoài” thay cho “liên trung tâm”. Thứ hai, 450 khung không polyp lấy từ HyperKvasir, cùng hệ thống y tế với Kvasir-SEG; mọi số đo trên chúng là số đo trong cùng nguồn.
+
+\begin{table}[ht]
+\centering\small
+\caption{Bộ dữ liệu. $n$: số ảnh; $m$: số cụm dùng trong suy luận. Số chuỗi và số bệnh nhân theo mô tả gốc; các nguồn không thống nhất về CVC-ClinicDB (29 hoặc 31 chuỗi).}\label{tab:data}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llrrll@{}}
+\toprule
+Bộ dữ liệu & Bệnh viện & $n$ & $m$ & Theo mô tả gốc & Vai trò\\
+\midrule
+Kvasir-SEG~\cite{kvasir} & Vestre Viken, Na Uy & 1000 & 996 & ảnh tĩnh & huấn luyện 800, kiểm định 100, kiểm tra 100\\
+CVC-ClinicDB~\cite{clinicdb} & Hospital Clínic, Barcelona & 612 & 29 & 29–31 chuỗi, 23 bệnh nhân & kiểm tra ngoài; ước lượng thổi phồng\\
+CVC-ColonDB~\cite{colondb} & Hospital Clínic, Barcelona & 380 & 9 & 13–15 chuỗi (bản 300 ảnh) & kiểm tra ngoài\\
+ETIS-LaribPolypDB~\cite{etis} & Lariboisière, Paris & 196 & 17 & 34 video & kiểm tra ngoài\\
+HyperKvasir, không polyp~\cite{hyperkvasir} & Vestre Viken, Na Uy & 450 & 428 & ảnh tĩnh & báo động giả, cùng nguồn\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Ba bộ ngoài được lấy từ gói dữ liệu đi kèm PraNet~\cite{pranet}, trong đó CVC-ClinicDB bị tách thành 550 và 62 ảnh; hai phần ghép lại đủ các số khung 1–612. Mọi ảnh được thu nhỏ cạnh dài về 384 px. Mặt nạ được nhị phân hóa ở ngưỡng 128.
+
+\subsection{Kiểm toán trùng lặp và dựng cụm}\label{sec:cluster}
+\paragraph{Băm cảm nhận.} Mỗi ảnh được cắt lấy 60\% vùng trung tâm, rồi tính hai mã băm 64 bit (dHash, pHash). Hai ảnh được nối khi cả hai khoảng cách Hamming không vượt ngưỡng $\tau$. Vùng trung tâm được dùng vì băm toàn ảnh bị chi phối bởi khung của ống soi (\ref{sec:audit}). Ngưỡng $\tau=8$ được chọn bằng kiểm tra trực quan trên Kvasir-SEG; $\tau=11$ dùng cho phân tích độ nhạy.
+
+\paragraph{Tách đoạn theo thứ tự khung.} Băm chỉ nối các ảnh gần như y hệt. Với dữ liệu trích từ video, chúng tôi bổ sung cấu trúc thời gian. Gọi $g_i$ là ảnh xám $32\times24$ của khung thứ $i$ theo số thứ tự file, và $d_i=\operatorname{mean}|g_{i+1}-g_i|$. Ranh giới đoạn đặt tại
+\begin{equation}\label{eq:seg}
+\mathcal{B}=\{\,i: d_i>\kappa\cdot\operatorname{median}_j d_j\,\},\qquad \kappa=2{,}5,
+\end{equation}
+với ức chế lân cận ba khung. Hằng số $\kappa$ được hiệu chỉnh trên CVC-ClinicDB sao cho thu được 29 đoạn. Điều kiện để dùng bước này là số thứ tự file theo thứ tự video; chúng tôi kiểm chứng bằng cách so khác biệt giữa khung liền nhau với khác biệt giữa cặp ngẫu nhiên (trung vị 13,4 so với 34,6 ở CVC-ClinicDB; 18,3 so với 42,5 ở CVC-ColonDB; 22,4 so với 57,1 ở ETIS).
+
+\paragraph{Cụm.} Cụm là thành phần liên thông của đồ thị hợp hai loại cạnh: khung liền nhau cùng đoạn, và cặp ảnh nối bằng băm. Cách dựng này cho 29, 9 và 17 cụm. So với mô tả gốc (bảng~\ref{tab:data}), cụm tái dựng \emph{thô hơn} cụm thật ở CVC-ColonDB và ETIS. Hệ quả là suy luận thận trọng hơn và mất năng lực kiểm định, chứ không phải khoảng tin cậy hẹp giả tạo. Bảng chuỗi chính thức của CVC-ClinicDB chưa được dùng: \chuaco{chạy lại với bảng chuỗi chính thức}.
+
+\subsection{Đại lượng ước lượng và đơn vị suy luận}\label{sec:estimand}
+Xét một bộ dữ liệu đích gồm các cụm $c=1,\dots,m$, cụm $c$ có $n_c$ ảnh, $n=\sum_c n_c$. Với hai cấu hình $A$ và $B$ cùng một seed huấn luyện, đặt $D_{ci}=\mathrm{Dice}_A(x_{ci})-\mathrm{Dice}_B(x_{ci})$. Đại lượng quan sát là
+\begin{equation}\label{eq:delta}
+\hat\Delta=\frac1n\sum_{c=1}^m\sum_{i=1}^{n_c}D_{ci}.
+\end{equation}
+Ba nguồn phương sai tách biệt:
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Mẫu kiểm tra.} Các cụm được coi là mẫu từ một quần thể chuỗi video của cùng bệnh viện. Đây là nguồn duy nhất mà bài lượng hóa đầy đủ.
+\item \textbf{Seed huấn luyện.} Mỗi cấu hình mới có một seed, nên phương sai do seed chưa được ước lượng: \chuaco{ít nhất 3 seed cho P2, P3, P5}.
+\item \textbf{Bệnh viện.} Với hai bệnh viện đích, phương sai giữa bệnh viện không ước lượng được.
+\end{enumerate}
+Vì vậy đại lượng ước lượng của mọi so sánh trong bài là \emph{hiệu Dice trung bình theo ảnh giữa hai mô hình đã huấn luyện cụ thể, trên quần thể chuỗi của các bệnh viện đã quan sát}. Nó không phải hiệu giữa hai \emph{phương pháp} (cần lấy trung bình qua seed), và không khái quát sang bệnh viện khác.
+
+Đơn vị suy luận là cụm. Khi ghép ba bộ ngoài, việc lấy mẫu lại được phân tầng theo bộ. Lưu ý rằng \eqref{eq:delta} cân theo ảnh: cụm lớn đóng góp nhiều hơn. Một đại lượng thay thế cân theo cụm được báo cáo song song qua mô hình hiệu ứng ngẫu nhiên (\ref{sec:infer}).
+
+\paragraph{Độ đo.} Dice theo ảnh là độ đo chính. Độ đo phụ: NSD với dung sai 1\% đường chéo, độ nhạy mức polyp (IoU $\ge 0{,}5$), và tỉ lệ khung không polyp có diện tích dự đoán vượt 0,1\% ảnh.
+
+\subsection{Suy luận}\label{sec:infer}
+\paragraph{Bootstrap theo cụm.} Lấy mẫu có hoàn lại $m$ cụm, $B=10\,000$ lần; khoảng tin cậy phân vị 95\%.
+
+\paragraph{CR2.} Với mô hình chỉ có hệ số chặn, phần dư $e_{ci}=D_{ci}-\hat\Delta$ và tổng phần dư theo cụm $S_c=\sum_i e_{ci}$, ước lượng phương sai hiệu chỉnh thiên lệch là
+\begin{equation}\label{eq:cr2}
+\widehat{\operatorname{Var}}_{\mathrm{CR2}}(\hat\Delta)=\frac1{n^2}\sum_{c=1}^m\frac{S_c^2}{1-n_c/n}.
+\end{equation}
+Khoảng tin cậy dùng phân phối $t$ với $m-1$ bậc tự do. Đây là một xấp xỉ: bậc tự do Satterthwaite có thể nhỏ hơn $m-1$ khi cỡ cụm rất lệch~\cite{bellmccaffrey,pustejovsky}.
+
+\paragraph{Wild cluster bootstrap.} Dưới $H_0:\Delta=0$, mỗi cụm nhận một dấu Rademacher $\varepsilon_c\in\{-1,+1\}$; thống kê $t$ được tính lại với \eqref{eq:cr2}. Khi $m\le13$ chúng tôi liệt kê đủ $2^m$ cấu hình dấu; ngược lại dùng 9999 lần lặp~\cite{cameron}.
+
+\paragraph{Mô hình hiệu ứng ngẫu nhiên.} $D_{ci}=\mu+u_c+\epsilon_{ci}$, với $u_c\sim(0,\sigma_u^2)$, $\epsilon_{ci}\sim(0,\sigma_e^2)$. Thành phần phương sai được ước lượng bằng phương pháp mô-men; $\hat\mu$ là trung bình bình phương tối thiểu tổng quát với trọng số $w_c=1/(\hat\sigma_u^2+\hat\sigma_e^2/n_c)$. Khi $\sigma_u^2>0$, $\hat\mu$ cân các cụm gần bằng nhau, nên nó ước lượng trung bình \emph{mức cụm}, khác \eqref{eq:delta}. Hồi quy Beta cho Dice mức ảnh chưa được thực hiện: \chuaco{hồi quy Beta có hiệu ứng ngẫu nhiên theo cụm}.
+
+\paragraph{Tương quan nội cụm và cỡ mẫu hiệu dụng.} ICC của $D_{ci}$ được ước lượng bằng ANOVA một chiều. Cỡ mẫu hiệu dụng là
+\begin{equation}\label{eq:neff}
+n_{\mathrm{eff}}=\frac{n}{1+(\tilde n-1)\hat\rho^{+}},\qquad \tilde n=\frac{\sum_c n_c^2}{n},\quad \hat\rho^{+}=\max(\hat\rho,0).
+\end{equation}
+
+\paragraph{Lan truyền bất định của việc dựng cụm.} Cụm không được quan sát mà được tái dựng. Mỗi so sánh được lặp lại trên mười cách dựng: $\kappa\in\{2{,}0;\,2{,}5;\,3{,}0\}$ kết hợp $\tau\in\{8;\,11\}$, chỉ đoạn, chỉ băm với hai ngưỡng, và cách dùng trong bài. Chúng tôi báo cáo hình bao của các khoảng tin cậy và số cách dựng cho kết luận có ý nghĩa.
+
+\subsection{Đa so sánh, năng lực kiểm định và tương đương}\label{sec:mult}
+\paragraph{Phân cấp.} Bậc một là câu hỏi về màu, trả lời bằng kiểm định tương đương cho hai so sánh (trao đổi Lab so với không can thiệp; trao đổi Lab so với rung màu). Bậc hai là ba so sánh khác biệt (hai kiến trúc, tiền huấn luyện). Holm được áp dụng trong từng bậc; bậc hai được đọc là thứ cấp. Mọi phân tích khác là khám phá.
+
+\paragraph{Năng lực kiểm định.} Hiệu nhỏ nhất phát hiện được ở năng lực 80\% và $\alpha=0{,}05$ hai phía được xấp xỉ bằng $\mathrm{MDE}_{80}=2{,}80\times\widehat{\mathrm{SE}}$, với sai số chuẩn bootstrap theo cụm.
+
+\paragraph{TOST.} Với biên $\delta$, tương đương được kết luận ở mức 5\% khi khoảng tin cậy 90\% nằm trong $(-\delta,\delta)$~\cite{schuirmann}. Biên không được khai trước khi xem số liệu. Vì vậy chúng tôi báo cáo \emph{biên nhỏ nhất được dữ liệu hỗ trợ}, $\delta_{\min}=\max(|L_{90}|,|U_{90}|)$, cùng $p$ của TOST ở ba biên minh họa 0,02; 0,03; 0,05. Người đọc có thể đối chiếu với biên mà họ coi là có ý nghĩa.
+
+\subsection{Ước lượng mức thổi phồng do rò rỉ}\label{sec:e9}
+Trên 612 khung CVC-ClinicDB, cùng một cấu hình được huấn luyện và đánh giá bằng kiểm định chéo ba phần theo hai sơ đồ: chia ngẫu nhiên theo khung, và chia theo cụm. Mỗi khung nhận một dự đoán ngoài phần ở mỗi sơ đồ. Mức thổi phồng là
+\begin{equation}
+\hat I=\frac1n\sum_i\bigl(\mathrm{Dice}^{\text{khung}}_i-\mathrm{Dice}^{\text{chuỗi}}_i\bigr),
+\end{equation}
+với suy luận theo cụm như trên. \textbf{Giả định định danh:} hai sơ đồ chỉ khác ở việc khung cùng chuỗi có nằm trong tập huấn luyện hay không; cỡ tập huấn luyện gần bằng nhau (408 ảnh). Giả định bị vi phạm nếu chia theo chuỗi tạo các phần lệch về độ khó; mỗi phần ở đây có 9–10 chuỗi.
+
+\paragraph{Liều–đáp ứng.} Với mỗi khung kiểm tra dưới sơ đồ chia theo khung, “liều” được đo bằng khoảng cách băm tới khung huấn luyện gần nhất. Chúng tôi báo cáo $\hat I$ theo nhóm liều và độ dốc hồi quy với sai số chuẩn vững theo cụm. Một thiết kế mạnh hơn, trong đó tỉ lệ chuỗi bị chia được điều khiển, chưa được chạy: \chuaco{E9 với tỉ lệ chuỗi bị chia 0\%, 25\%, 50\%, 100\%}.
+
+\subsection{Phân rã khoảng cách}\label{sec:gapm}
+\paragraph{Can thiệp màu trên ảnh đích.} Thống kê Lab của ảnh đích được đưa về thống kê của tập huấn luyện Kvasir-SEG (phép Reinhard), rồi đánh giá lại cùng mô hình. Tỉ lệ khôi phục là $R=(\mathrm{Dice}^{\text{chuẩn hóa}}-\mathrm{Dice}^{\text{gốc}})/\mathrm{Gap}$, với $\mathrm{Gap}=\mathrm{Dice}_{\text{nguồn}}-\mathrm{Dice}^{\text{gốc}}$. \textbf{Giả định định danh:} phép biến đổi chỉ thay đổi thống kê màu bậc một và bậc hai toàn cục, giữ nguyên nội dung. $R$ vì vậy chỉ nói về màu \emph{toàn cục}; nó không nói gì về khác biệt màu cục bộ hay kết cấu.
+
+\paragraph{Oaxaca–Blinder theo kích thước polyp.} Với $z$ là log tỉ lệ diện tích polyp, ước lượng $\mathrm{Dice}=a_g+b_g z$ riêng cho nguồn ($g=S$) và đích ($g=T$). Khoảng cách được tách thành
+\begin{equation}\label{eq:ob}
+\bar Y_S-\bar Y_T=\underbrace{(\bar z_S-\bar z_T)\,b_S}_{\text{do thành phần kích thước}}+\underbrace{(a_S-a_T)+\bar z_T(b_S-b_T)}_{\text{phần còn lại}}.
+\end{equation}
+Kết quả phụ thuộc hệ số tham chiếu; chúng tôi báo cáo cả hai lựa chọn $b_S$ và $b_T$~\cite{oaxaca,blinder}. \textbf{Giả định định danh:} quan hệ tuyến tính theo $z$ và không có biến bị bỏ sót tương quan với cả $z$ lẫn bộ dữ liệu. Phần “do kích thước” là một phân rã mô tả, không phải hiệu ứng nhân quả.
+
+\paragraph{Điều hồi quy theo khoảng cách màu không trả lời được.} Bản thảo trước dùng hồi quy Dice theo khoảng cách màu Mahalanobis, có hiệu ứng cố định theo bộ dữ liệu. Hiệu ứng cố định hấp thụ toàn bộ khác biệt màu \emph{giữa} các bộ, nên hệ số chỉ đo liên hệ \emph{trong} từng bộ. Nó không trả lời câu hỏi màu có giải thích khoảng cách giữa các bộ hay không; câu hỏi đó thuộc về $R$ và \eqref{eq:ob}.
+
+\subsection{Mô hình và huấn luyện}\label{sec:models}
+\paragraph{Đã chạy.} Tám cấu hình (bảng~\ref{tab:means}), mỗi cấu hình một seed: FPN với bộ mã hóa MiT-B0~\cite{segformer}, U-Net và DeepLabV3+ với RegNetX-800MF~\cite{regnet}; khởi tạo ImageNet trừ P2. Ảnh 160 px; AdamW, tốc độ học $2\times10^{-4}$, 12 epoch, khởi động một epoch rồi cosine; mất mát BCE cộng Dice mềm theo ảnh. Mô hình được chọn theo Dice trên tập kiểm định Kvasir-SEG; các tập kiểm tra được đánh giá một lần, có khóa trong mã. Bốn phép tăng cường ngoại quan: rung màu, trao đổi thống kê Lab trong lô, hoán đổi biên độ Fourier~\cite{fda}, tích chập ngẫu nhiên~\cite{randconv}.
+
+\paragraph{Dự kiến, chưa chạy.} MiT-B2 và ResNet-34/50 ở 352 px, tối đa 100 epoch, ba seed; đường cơ sở PraNet, Polyp-PVT, nnU-Net, MedSAM: \chuaco{thiết kế đầy đủ trên GPU}.
+
+\paragraph{Trao đổi Lab là một can thiệp yếu.} Phép trao đổi chỉ hoán đổi trung bình và độ lệch chuẩn Lab giữa các ảnh \emph{trong cùng nguồn}. Phạm vi màu nó sinh ra bị giới hạn bởi độ đa dạng màu của Kvasir-SEG. Một kết quả tương đương vì vậy nói về can thiệp này, không nói về mọi can thiệp màu.
+
+\subsection{Mô phỏng}\label{sec:simm}
+Dữ liệu được sinh dưới $H_0$ với $m\in\{5,9,17,29,50\}$ cụm, 20 ảnh mỗi cụm, ICC bằng 0,5; 300 lần lặp mỗi mức. Năm phương pháp được so: kiểm định $t$ theo ảnh, bootstrap phân vị theo cụm, hoán dấu theo cụm, CR2 với $t(m-1)$, và wild cluster bootstrap. Sai số Monte Carlo của một tỉ lệ 5\% với 300 lần lặp khoảng 1,3 điểm phần trăm.

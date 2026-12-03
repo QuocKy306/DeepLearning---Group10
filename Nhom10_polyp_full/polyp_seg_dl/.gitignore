@@ -1,0 +1,9 @@
+data/
+runs/
+reports/
+splits/*.csv
+splits/*.sha256
+*.pt
+__pycache__/
+.ipynb_checkpoints/
+configs/clinicdb_sequences_SUGGESTED.csv

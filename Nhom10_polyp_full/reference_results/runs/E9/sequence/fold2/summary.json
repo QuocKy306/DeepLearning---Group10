@@ -1,0 +1,96 @@
+{
+  "exp": "P9",
+  "seed": 42,
+  "mode": "e9",
+  "lr": 0.0002,
+  "epochs_run": 12,
+  "best_epoch": -1,
+  "best_val_dice": -1.0,
+  "seconds_per_epoch": 31.68279133240382,
+  "n_params": 5075425,
+  "split_sha256": "c9027587d779f5da259c580449dd17fc6dc2a10d44dcb24448c21b3ea85a663b",
+  "config": {
+    "image_size": 160,
+    "batch_size": 8,
+    "num_workers": 0,
+    "max_epochs": 12,
+    "patience": 5,
+    "warmup_epochs": 1,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "amp": false,
+    "threshold": 0.5,
+    "lr_grid": [
+      5e-05,
+      0.0002,
+      0.0008
+    ],
+    "lr_search_seed": 42,
+    "seeds": [
+      42
+    ],
+    "extra_seeds": {
+      "E3": [
+        7,
+        31415
+      ],
+      "E5": [
+        7,
+        31415
+      ]
+    },
+    "split": {
+      "seed": 20240601,
+      "ratios": [
+        0.8,
+        0.1,
+        0.1
+      ]
+    },
+    "hashing": {
+      "size": 8,
+      "center_crop": 0.6,
+      "tau": 8,
+      "tau_sensitivity": 11
+    },
+    "e9": {
+      "folds": 3,
+      "epochs": 12,
+      "seed": 42,
+      "lr_from": "P3"
+    },
+    "stats": {
+      "bootstrap": 10000,
+      "permutations": 20000,
+      "exact_max_clusters": 15,
+      "alpha": 0.05
+    },
+    "metrics": {
+      "polyp_iou_threshold": 0.5,
+      "size_bins": [
+        0.01,
+        0.05
+      ],
+      "negative_fp_area": 0.001
+    }
+  },
+  "exp_config": {
+    "arch": "FPN",
+    "encoder": "mit_b0",
+    "pretrained": true,
+    "appearance": "none",
+    "role": "thu nhỏ của E9: rò rỉ trên ClinicDB",
+    "name": "P9",
+    "appearance_params": {}
+  },
+  "env": {
+    "python": "3.12.3",
+    "torch": "2.5.1+cu124",
+    "cuda": "12.4",
+    "git": "unknown",
+    "smp": "0.3.4"
+  },
+  "oof_mean_dice": 0.788415818847082,
+  "scheme": "sequence",
+  "fold": 2
+}

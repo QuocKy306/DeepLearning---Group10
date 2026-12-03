@@ -1,0 +1,73 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}\usepackage{amsmath,amssymb}\usepackage{unicode-math}
+\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Heros}\setmonofont{Latin Modern Mono}\setmathfont{Latin Modern Math}
+\usepackage{polyglossia}\setdefaultlanguage{vietnamese}\setotherlanguage{english}
+\usepackage[a4paper,margin=2.3cm]{geometry}\usepackage{setspace}\setstretch{1.15}
+\usepackage[dvipsnames,table]{xcolor}\definecolor{acc}{HTML}{1F4E79}\definecolor{light}{HTML}{EAF1F8}
+\usepackage{graphicx,booktabs,tabularx,array,longtable,adjustbox}\usepackage[section]{placeins}
+\usepackage[inline]{enumitem}\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{caption}\captionsetup{font=small,labelfont={bf,color=acc},labelsep=period}
+\usepackage{titlesec}\titleformat*{\section}{\sffamily\bfseries\large\color{acc}}\titleformat*{\subsection}{\sffamily\bfseries\normalsize\color{acc}}\titleformat*{\subsubsection}{\sffamily\bfseries\normalsize}
+\usepackage[most]{tcolorbox}\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=acc,citecolor=acc,urlcolor=acc]{hyperref}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\chuaco}[1]{\colorbox{yellow!45}{\footnotesize\sffamily[CHƯA CÓ — CẦN CHẠY: #1]}}
+\newcommand{\xm}{\textsuperscript{\color{red}[CẦN XÁC MINH DOI]}}
+\newcommand{\sobo}{\textsuperscript{\color{acc}sb}}
+\newtcolorbox{hop}[1][]{colback=light,colframe=acc,boxrule=0.5pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\sffamily,#1}
+\renewcommand{\arraystretch}{1.12}\graphicspath{{figures/}}
+\begin{document}
+
+\begin{center}
+{\sffamily\bfseries\color{acc}\LARGE Đơn vị suy luận, rò rỉ theo chuỗi và mức thổi phồng hiệu năng trong đánh giá phân đoạn polyp trên bộ dữ liệu ngoài}\\[6pt]
+{\large Một nghiên cứu phương pháp, kèm kết quả sơ bộ về can thiệp màu}\\[10pt]
+Nguyễn Quốc Kỳ, Nguyễn Hiếu Ngân, Nguyễn Đức Quang\\
+{\small [đơn vị công tác, email tác giả liên hệ: nhóm điền]}
+\end{center}
+
+\begin{hop}[title=Quy ước trong bản thảo này]
+\small Bản tiếng Việt, soạn trước khi dịch sang tiếng Anh. Ký hiệu \sobo\ đánh dấu kết quả \emph{sơ bộ}: một seed, mô hình thu nhỏ (160 px, 12 epoch). Ô vàng \colorbox{yellow!45}{\footnotesize[CHƯA CÓ — CẦN CHẠY]} là kết quả chưa có; không ô nào được suy đoán. Phân tích chính được khai báo trong giao thức nội bộ của nhóm; \emph{không có} bản đăng ký kèm dấu thời gian, nên bài không dùng chữ “đăng ký trước”. Biên tương đương của kiểm định TOST được chọn sau khi xem số liệu và được ghi rõ như vậy.
+\end{hop}
+
+\section*{Tóm tắt}
+\textbf{Bối cảnh.} Các mô hình phân đoạn polyp thường được so sánh trên bộ dữ liệu trích từ video nội soi. Hai lựa chọn phương pháp hiếm khi được báo cáo: cách chia dữ liệu so với cấu trúc chuỗi video, và đơn vị dùng để suy luận thống kê.
+\textbf{Mục tiêu.} Định lượng ảnh hưởng của hai lựa chọn đó lên kết luận, và kiểm tra một giả thuyết phổ biến: khác biệt màu giải thích sự sụt giảm trên dữ liệu ngoài.
+\textbf{Phương pháp.} Mô hình được huấn luyện chỉ trên Kvasir-SEG và đánh giá một lần trên CVC-ClinicDB, CVC-ColonDB và ETIS-LaribPolypDB (1188 ảnh, hai bệnh viện đích), cùng 450 khung không polyp. Chúng tôi kiểm toán trùng lặp bằng băm cảm nhận, dựng cụm từ thứ tự khung, và suy luận theo cụm bằng bootstrap, sai số chuẩn CR2 và wild cluster bootstrap. Mức thổi phồng do chia theo khung được ước lượng bằng kiểm định chéo ghép cặp trên CVC-ClinicDB. Tương đương được kiểm bằng TOST.
+\textbf{Kết quả.} Hai bộ thường dùng làm tập kiểm tra là tập con của bộ khác (Kvasir-Sessile: 196/196 ảnh; CVC-300: 60/60). Trong mô phỏng có tương quan nội cụm 0,5, kiểm định theo ảnh bác bỏ sai @@SIM_IMG@@ số lần; bootstrap phân vị theo cụm vẫn bác bỏ sai @@SIM_BOOT5@@ khi chỉ có 5 cụm, còn CR2 và wild bootstrap giữ ở @@SIM_ROBUST@@. Chia theo khung thổi phồng Dice @@E9@@\sobo. Trao đổi thống kê màu Lab thay đổi Dice trên dữ liệu ngoài @@C4P@@\sobo; khoảng tin cậy 90\% nằm trong $\pm$@@C4MIN@@.
+\textbf{Kết luận.} Đơn vị suy luận và cách chia dữ liệu có thể đổi kết luận của một phép so sánh. Kết quả về mô hình là sơ bộ và cần lặp lại với nhiều seed.
+
+\medskip\noindent\textbf{Từ khóa:} phân đoạn polyp; rò rỉ dữ liệu; suy luận theo cụm; kiểm định tương đương; thẩm định mô hình; nội soi đại tràng.
+
+\section{Giới thiệu}
+Phân đoạn polyp tự động trong nội soi đại tràng được báo cáo với Dice trên 0,90 trên các bộ dữ liệu công khai~\cite{pranet,polyppvt}, nhưng hiệu năng giảm khi mô hình gặp dữ liệu từ nơi khác~\cite{ali24,polypgen}. Phần lớn công trình so sánh phương pháp bằng chênh lệch một đến hai điểm Dice trên các bộ như CVC-ClinicDB, CVC-ColonDB và ETIS-LaribPolypDB. Các bộ này là khung hình trích từ một số ít video: CVC-ClinicDB có 612 khung, được mô tả là đến từ 29 hoặc 31 chuỗi tùy nguồn~\cite{clinicdb,vazquez}.
+
+Cấu trúc đó đặt ra hai vấn đề phương pháp mà văn liệu ít khi xử lý.
+
+\paragraph{Cách chia dữ liệu.} Các khung trong cùng chuỗi cho thấy cùng một polyp. Nếu chia ngẫu nhiên theo khung, cùng một polyp có mặt ở cả tập huấn luyện lẫn tập kiểm tra. Rò rỉ kiểu này là nguyên nhân phổ biến của kết quả không tái lập trong khoa học dùng học máy~\cite{kapoor,varoquaux}. Mức thổi phồng nó gây ra trong phân đoạn polyp chưa được ước lượng trực tiếp trên cùng một tập ảnh.
+
+\paragraph{Đơn vị suy luận.} Khi lỗi của mô hình tương quan trong cùng chuỗi, coi mỗi khung là một quan sát độc lập làm khoảng tin cậy hẹp giả tạo. Một khảo sát 221 bài phân đoạn tại MICCAI 2023 cho thấy hơn một nửa không báo cáo độ biến thiên, và độ rộng trung vị của khoảng tin cậy tái dựng gấp ba lần chênh lệch trung vị giữa hai phương pháp đứng đầu~\cite{christo}. Khảo sát đó tái dựng khoảng tin cậy theo ảnh; với dữ liệu có cụm, khoảng thật còn rộng hơn.
+
+Một vấn đề thứ ba liên quan đến diễn giải. Sự sụt giảm trên dữ liệu ngoài thường được quy cho khác biệt màu giữa các thiết bị, và tăng cường màu được đề xuất như lời giải~\cite{ouyang,fda,randconv}. Giả thuyết này ít khi được kiểm định bằng can thiệp trực tiếp trên ảnh đích, và một kết quả “không khác biệt có ý nghĩa” thường bị đọc nhầm thành “không có hiệu ứng”.
+
+\paragraph{Câu hỏi nghiên cứu.}
+\begin{enumerate}[label=Q\arabic*.]
+\item Các bộ dữ liệu polyp công khai chứa những trùng lặp nào, và chia theo khung thổi phồng Dice bao nhiêu so với chia theo chuỗi?
+\item Kết luận của một phép so sánh ghép cặp thay đổi thế nào theo đơn vị suy luận và theo phương pháp suy luận khi số cụm ít?
+\item Trao đổi thống kê màu có tương đương với không can thiệp, xét trên Dice ở dữ liệu ngoài, và khác biệt màu toàn cục giải thích bao nhiêu phần khoảng cách?
+\end{enumerate}
+
+\paragraph{Đóng góp.} Xếp theo độ chắc của bằng chứng:
+\begin{enumerate}
+\item \textbf{Một kiểm toán rò rỉ} trên năm bộ dữ liệu công khai, không phụ thuộc mô hình: hai quan hệ tập con, các cặp ảnh trùng y hệt trong một bộ, và một lỗi của băm cảm nhận toàn ảnh trên ảnh nội soi (\ref{sec:audit}).
+\item \textbf{Một khung suy luận theo cụm} cho so sánh ghép cặp, có đại lượng ước lượng được định nghĩa hình thức, kèm mô phỏng cho thấy phương pháp nào giữ được sai lầm loại I khi số cụm ít (\ref{sec:simres}).
+\item \textbf{Ước lượng sơ bộ mức thổi phồng} do chia theo khung, trên cùng 612 khung và cùng mô hình (\ref{sec:e9res}).
+\item \textbf{Kết quả sơ bộ về màu}, báo cáo dưới dạng kiểm định tương đương thay cho kiểm định khác biệt (\ref{sec:colour}).
+\end{enumerate}
+Bài không đề xuất kiến trúc hay phép tăng cường mới.
+
+\section{Công trình liên quan}
+\paragraph{Thẩm định và báo cáo trong ảnh y khoa.} Metrics Reloaded và nghiên cứu đi kèm về bẫy độ đo khuyến nghị chọn độ đo theo câu hỏi và báo cáo cả sai số biên lẫn phát hiện mức đối tượng~\cite{metricsreloaded,pitfalls}. Varoquaux và Cheplygina tổng kết các thất bại phương pháp, trong đó có tập kiểm tra nhỏ và rò rỉ~\cite{varoquaux}; Kapoor và Narayanan xếp loại các dạng rò rỉ~\cite{kapoor}. Bouthillier và cộng sự cho thấy biến thiên do seed có thể ngang với khác biệt giữa phương pháp~\cite{bouthillier}. Các chuẩn báo cáo CLAIM và TRIPOD+AI yêu cầu mô tả cách chia dữ liệu và độ bất định~\cite{claim,tripod}.
+
+\paragraph{Suy luận với dữ liệu có cụm.} Hệ số thiết kế của Kish lượng hóa mức giảm cỡ mẫu hiệu dụng~\cite{kish}. Bootstrap theo cụm lấy mẫu lại cả cụm~\cite{fieldwelsh}. Khi số cụm ít, ước lượng phương sai vững theo cụm thiên lệch xuống; hiệu chỉnh CR2 và wild cluster bootstrap được đề xuất để khắc phục~\cite{bellmccaffrey,cameron,pustejovsky}. Kiểm định tương đương bằng hai kiểm định một phía (TOST) cho phép khẳng định một hiệu nằm trong biên đã khai~\cite{schuirmann,lakens}. Chúng tôi không biết công trình phân đoạn polyp nào áp dụng các công cụ này.
+
+\paragraph{Phân đoạn polyp và tổng quát hóa.} Các kiến trúc từ PraNet đến bộ mã hóa Transformer phân cấp~\cite{pranet,polyppvt,segformer} thường được đánh giá theo giao thức huấn luyện trộn Kvasir-SEG với CVC-ClinicDB. Với tổng quát hóa từ một nguồn, các phép tăng cường ngoại quan gồm hoán đổi biên độ Fourier, tích chập ngẫu nhiên và tăng cường lấy cảm hứng nhân quả~\cite{fda,randconv,ouyang}. Gulrajani và Lopez-Paz cho thấy khi kiểm soát tiêu chí chọn mô hình, nhiều phương pháp không vượt huấn luyện thông thường~\cite{domainbed}. Bất đẳng thức của Ben-David và cộng sự~\cite{bendavid} được dùng ở đây như một \emph{khung khái niệm} để phân biệt các nguồn khác biệt giữa hai phân bố; nó được chứng minh cho phân loại nhị phân với mất mát 0–1 và không cho một chặn trực tiếp nào về Dice.

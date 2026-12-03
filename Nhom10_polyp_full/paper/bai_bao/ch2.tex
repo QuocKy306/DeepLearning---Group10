@@ -1,0 +1,32 @@
+\section{Tổng quan nghiên cứu}\label{ch:related}
+
+\subsection{Phân đoạn polyp nội soi dựa trên học sâu}
+Thế hệ đầu dựa trên mạng tích chập mã hóa–giải mã, với U-Net~\cite{unet} và các biến thể đa tỉ lệ như MSRF-Net~\cite{msrf}. DeepLabV3+ dùng tích chập giãn và mô-đun ASPP để nắm ngữ cảnh đa tỉ lệ~\cite{deeplab}. PraNet đưa vào cơ chế chú ý ngược để tinh chỉnh biên~\cite{pranet}; UACANet mô hình hóa vùng bất định quanh biên~\cite{uacanet}.
+
+Từ năm 2021, bộ mã hóa Transformer phân cấp chiếm ưu thế. TransFuse kết hợp CNN và Transformer song song~\cite{transfuse}. Polyp-PVT dùng PVTv2~\cite{polyppvt,pvtv2}. SSFormer và FCBFormer hợp nhất đặc trưng cục bộ và toàn cục~\cite{ssformer,fcbformer}. SegFormer với bộ mã hóa MiT và bộ giải mã nhẹ là một đường cơ sở mạnh cho phân đoạn ngữ nghĩa~\cite{segformer}. CASCADE và EMCAD thiết kế bộ giải mã chú ý nhiều tầng với chi phí thấp~\cite{cascade,emcad}. nnU-Net cho thấy một đường cơ sở tự cấu hình tốt thường cạnh tranh với kiến trúc chuyên biệt~\cite{nnunet}. Gần đây, các mô hình nền tảng như SAM, SAM~2, MedSAM và đặc trưng DINOv2 được thích nghi cho ảnh y khoa~\cite{sam,sam2,medsam,dinov2}.
+
+\begin{hopxanh}[title=Khoảng trống]
+Hầu hết công trình trên báo cáo dưới giao thức trộn nguồn, với một lần chạy và không có khoảng tin cậy, nên chênh lệch 1–2 điểm Dice khó diễn giải~\cite{christo}. Đề tài này không đề xuất kiến trúc mới. Thay vào đó, nó so sánh ba họ thiên kiến quy nạp có số tham số tương đương, dưới giao thức một nguồn và suy luận theo cụm.
+\end{hopxanh}
+
+\subsection{Dịch chuyển miền và học bất biến ngoại quan}
+Lý thuyết thích nghi miền chặn sai số trên miền đích bởi sai số nguồn cộng một độ đo khác biệt giữa hai phân bố~\cite{bendavid}. Khi không thấy dữ liệu đích, hướng chủ đạo là làm biểu diễn bất biến với các yếu tố thay đổi giữa miền~\cite{dgsurvey}. Có thể chia các phương pháp thành ba nhóm.
+
+\paragraph{Trộn thống kê đặc trưng.} MixStyle trộn thống kê chuẩn hóa thể hiện giữa các mẫu~\cite{mixstyle}; DSU mô hình hóa bất định của các thống kê đó~\cite{dsu}.
+
+\paragraph{Tăng cường ngoại quan.} Chuyển màu theo thống kê trong không gian Lab có từ Reinhard và cộng sự~\cite{reinhard}. Hoán đổi biên độ Fourier thay phần tần thấp, nơi chứa phong cách, mà giữ pha, nơi chứa cấu trúc~\cite{fda,fact}. RandConv và biến thể lũy tiến dùng tích chập ngẫu nhiên để đổi cả màu lẫn kết cấu~\cite{randconv,prorandconv}. BigAug xếp chồng nhiều phép biến đổi cho ảnh y khoa~\cite{bigaug}.
+
+\paragraph{Tổng quát hóa một nguồn trong ảnh y khoa.} Ouyang và cộng sự đề xuất tăng cường lấy cảm hứng nhân quả, dùng mạng nông trọng số ngẫu nhiên và can thiệp để cắt tương quan giả~\cite{ouyang}. Qiao và cộng sự dùng học siêu tham số để sinh miền giả~\cite{qiao}. DomainBed cho thấy khi so sánh công bằng và kiểm soát tiêu chí chọn mô hình, nhiều phương pháp không vượt huấn luyện thông thường~\cite{domainbed}.
+
+\begin{hopxanh}[title=Khoảng trống]
+Với polyp, các công trình tổng quát hóa thường đánh giá trên PolypGen hoặc tập ngoài nhưng ít khi tách nguyên nhân của khoảng cách~\cite{transnetr,jiood,robustsurg}. Đề tài sắp các phép tăng cường thành một thang can thiệp có cấu trúc, từ chỉ đổi thống kê màu toàn cục đến đổi kết cấu, và bổ sung thí nghiệm phản thực tế để kiểm định vai trò nhân quả của màu.
+\end{hopxanh}
+
+\subsection{Tính hợp lệ của chuẩn đánh giá và suy luận thống kê}
+Metrics Reloaded và nghiên cứu đi kèm về bẫy độ đo khuyến nghị chọn độ đo theo câu hỏi lâm sàng, báo cáo cả sai số biên và phát hiện mức đối tượng~\cite{metricsreloaded,pitfalls}. Normalized Surface Dice có dung sai được đề xuất để đánh giá biên một cách ít nhạy với khác biệt vẽ tay~\cite{nikolov}. Varoquaux và Cheplygina tổng kết các thất bại phương pháp phổ biến, trong đó có tập kiểm tra nhỏ và rò rỉ~\cite{varoquaux}; Kapoor và Narayanan xếp loại các dạng rò rỉ~\cite{kapoor}. Bouthillier và cộng sự định lượng biến thiên do seed~\cite{bouthillier}.
+
+Với dữ liệu có cụm, thống kê học đã có bootstrap theo cụm~\cite{fieldwelsh} và các cải tiến khi số cụm ít~\cite{cameron}. Hệ số thiết kế của Kish lượng hóa mức giảm cỡ mẫu hiệu dụng~\cite{kish}. Các chuẩn báo cáo CLAIM và TRIPOD+AI yêu cầu mô tả cách chia dữ liệu và độ bất định~\cite{claim,tripod}; đăng ký trước giúp phân biệt phân tích xác nhận với phân tích khám phá~\cite{nosek}.
+
+\begin{hopxanh}[title=Khoảng trống]
+Chúng tôi chưa thấy công trình phân đoạn polyp nào kết hợp chia theo cụm, suy luận phân tầng theo seed và cụm, và khai báo trước các so sánh chính. Đề tài áp dụng chia và suy luận theo cụm, khai báo năm so sánh chính trong giao thức nội bộ (chưa đăng ký công khai), và kiểm chứng phương pháp thống kê bằng mô phỏng; tầng seed mới ở mức thiết kế vì quy mô thu nhỏ chỉ có một seed.
+\end{hopxanh}

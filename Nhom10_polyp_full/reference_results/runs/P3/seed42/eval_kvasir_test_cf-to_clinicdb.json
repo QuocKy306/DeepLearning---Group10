@@ -1,0 +1,23 @@
+{
+  "n_images": 100,
+  "mdice": 0.8341885514977515,
+  "miou": 0.7538263245174402,
+  "mprecision": 0.8774196594867132,
+  "mrecall": 0.8500386682885629,
+  "hd95_nonempty": 38.992272753842116,
+  "mnsd": 0.6665241473143924,
+  "hd95_diag": 43.75118484594978,
+  "empty_pred_rate": 0.01,
+  "polyp_sensitivity": 0.8584905660377359,
+  "polyp_sensitivity_by_size": {
+    "lon": 0.9125,
+    "nho": 0.0,
+    "vua": 0.782608695652174
+  },
+  "fp_components_per_image": 0.18,
+  "exp": "P3",
+  "seed": 42,
+  "set": "kvasir_test",
+  "color_norm": "to_clinicdb",
+  "checkpoint_sha256": "6b72576ec2c601b0bd99e97fd5592c9b1add2599d199811dee9d3e937811185b"
+}

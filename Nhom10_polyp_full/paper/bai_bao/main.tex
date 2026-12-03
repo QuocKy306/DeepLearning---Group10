@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{article}
+% Định dạng bài báo: Times 11pt, một cột, toàn bộ chữ màu đen
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Termes}
+\setmonofont[Scale=0.92]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}\setstretch{1.08}
+\usepackage[table]{xcolor}
+\definecolor{acc}{HTML}{000000}\definecolor{light}{HTML}{FFFFFF}
+\usepackage{adjustbox}
+\usepackage[section]{placeins}
+\usepackage{graphicx,booktabs,tabularx,multirow,threeparttable,array,longtable}
+\usepackage[inline]{enumitem}\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{caption}\captionsetup{font=small,labelfont=bf,labelsep=period}
+\usepackage{titlesec}
+\titleformat*{\section}{\bfseries\large}
+\titleformat*{\subsection}{\bfseries\normalsize}
+\titleformat*{\subsubsection}{\bfseries\itshape\normalsize}
+\titlespacing*{\section}{0pt}{14pt}{6pt}\titlespacing*{\subsection}{0pt}{10pt}{4pt}\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+\pagestyle{plain}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetAlgorithmName{Thuật toán}{thuật toán}{Danh mục thuật toán}
+\usepackage[most]{tcolorbox}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english,nameinlink,noabbrev]{cleveref}
+\AtBeginDocument{\renewcommand{\crefpairconjunction}{ và }\renewcommand{\crefmiddleconjunction}{, }\renewcommand{\creflastconjunction}{ và }\renewcommand{\crefpairgroupconjunction}{ và }\renewcommand{\crefmiddlegroupconjunction}{, }\renewcommand{\creflastgroupconjunction}{ và }\renewcommand{\crefrangeconjunction}{--}}
+\AtBeginDocument{%
+\crefname{figure}{Hình}{Hình}\crefname{algorithm}{Thuật toán}{Thuật toán}\crefname{table}{Bảng}{Bảng}\crefname{equation}{phương trình}{phương trình}
+\crefname{chapter}{Chương}{Chương}\crefname{section}{mục}{mục}\crefname{subsection}{mục}{mục}
+\crefname{appendix}{Phụ lục}{Phụ lục}\crefname{algocf}{Thuật toán}{Thuật toán}
+\Crefname{figure}{Hình}{Hình}\Crefname{table}{Bảng}{Bảng}\Crefname{equation}{Phương trình}{Phương trình}
+\Crefname{chapter}{Chương}{Chương}\Crefname{section}{Mục}{Mục}\Crefname{subsection}{Mục}{Mục}
+\Crefname{appendix}{Phụ lục}{Phụ lục}\Crefname{algocf}{Thuật toán}{Thuật toán}
+\crefname{subsubsection}{mục}{mục}\Crefname{subsubsection}{Mục}{Mục}
+\creflabelformat{equation}{(#2#1#3)}}
+\newcommand{\cho}[1][chờ kết quả]{[#1]}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\nhom}[1]{[nhóm điền: #1]}
+\newcommand{\kq}[1]{\ifcsname kq@#1\endcsname\csname kq@#1\endcsname\else\cho[\detokenize{#1}]\fi}
+\newcommand{\E}{\mathbb{E}}
+% Khung ghi chú: nền trắng, viền đen mảnh, chữ đen
+\newtcolorbox{luuy}[1][]{colback=white,colframe=black,colbacktitle=white,coltitle=black,boxrule=0.4pt,titlerule=0.4pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,#1}
+\newtcolorbox{hopxanh}[1][]{colback=white,colframe=black,colbacktitle=white,coltitle=black,boxrule=0.4pt,titlerule=0.4pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,#1}
+\renewcommand{\arraystretch}{1.12}
+\tolerance=2000\emergencystretch=3em   % tránh tràn lề ở đoạn có nhiều số và ngoặc
+\graphicspath{{figures/}}
+\providecommand{\bibname}{Tài liệu tham khảo}
+\begin{document}
+% ================================================================ TRANG BÌA
+\begin{center}
+{\bfseries\LARGE Tổng quát hóa liên trung tâm của phân đoạn polyp đại tràng khi huấn luyện từ một nguồn duy nhất\par}\vspace{6pt}
+{\large Đánh giá kiểm soát rò rỉ theo chuỗi video, suy luận theo cụm và can thiệp màu Lab\par}\vspace{6pt}
+{\itshape Single-source cross-centre generalisation of colorectal polyp segmentation: a leakage-controlled, cluster-aware evaluation with Lab colour intervention\par}\vspace{12pt}
+{\large Nguyễn Quốc Kỳ\textsuperscript{1}, Nguyễn Hiếu Ngân\textsuperscript{1}, Nguyễn Đức Quang\textsuperscript{1}\par}\vspace{4pt}
+{\small \textsuperscript{1}\nhom{tên khoa}, \nhom{tên trường}. Giảng viên hướng dẫn: \nhom{họ tên, học hàm}.\par
+Đóng góp: N.Q.K. dữ liệu, chia tập, E9, phân tích; N.H.N. mô hình và huấn luyện; N.Đ.Q. độ đo, thống kê, demo, báo cáo.\par
+Thành phố Hồ Chí Minh, tháng 11 năm 2026\par}
+\end{center}
+\noindent{\small\textbf{Phạm vi tài liệu.} Mọi kết quả là số đo thật trên dữ liệu thật, ở \emph{quy mô thu nhỏ} chạy trên CPU: đủ tám cấu hình E1–E8 và E9, ảnh 160 px, 12 epoch, một seed. Thiết kế đầy đủ trên GPU (352 px, ba seed, bốn đường cơ sở) được khai báo trong giao thức của nhóm (chưa có bản đăng ký công khai kèm dấu thời gian) và có mã sẵn, mô tả ở \cref{app:full}. Các mục trong ngoặc vuông \nhom{…} là thông tin hành chính do nhóm điền, không phải kết quả.\par}
+
+
+% ================================================================ TÓM TẮT
+\section*{Tóm tắt}
+\textbf{Bối cảnh.} Phân đoạn polyp tự động đạt Dice trên 0,90 khi huấn luyện và kiểm tra trên cùng bộ dữ liệu, nhưng giảm mạnh khi đổi trung tâm nội soi. \textbf{Khoảng trống.} Phần lớn nghiên cứu trộn nguồn huấn luyện, chia dữ liệu video theo khung và coi mỗi ảnh là độc lập, nên khoảng cách tổng quát hóa thật và độ bất định của nó chưa được đo đúng. \textbf{Phương pháp.} Chúng tôi huấn luyện chỉ trên Kvasir-SEG, chia theo cụm ảnh gần trùng, và kiểm tra một lần trên CVC-ClinicDB (612 khung), CVC-ColonDB (380) và ETIS (196), cùng 450 khung không có polyp của HyperKvasir. Cụm được tái dựng từ băm cảm nhận và thứ tự khung video; suy luận dùng bootstrap và kiểm định hoán dấu theo cụm với hiệu chỉnh Holm cho năm so sánh khai báo trước. Tám cấu hình (ba kiến trúc, tiền huấn luyện, bốn phép tăng cường ngoại quan, trong đó có trao đổi thống kê màu Lab) được chạy ở quy mô thu nhỏ trên CPU. \textbf{Kết quả.} Chia ClinicDB theo khung thổi phồng Dice 0,050 [0,031; 0,070] so với chia theo chuỗi. Dice của mô hình tham chiếu giảm từ 0,850 trong miền xuống 0,814, 0,673 và 0,584 ngoài miền. Transformer và CNN ngang nhau trong miền nhưng Transformer hơn 0,038–0,052 Dice ngoài miền ($p_\text{Holm}<0{,}001$), đổi lại báo động giả trên khung không polyp nhiều hơn (63\% so với 37–38\%). Trao đổi màu Lab thay đổi Dice ngoài miền +0,001 [$-$0,009; 0,014], tương đương với không can thiệp trong $\pm$0,02 Dice trên tập gộp (kiểm định TOST với biên chọn sau; biên nhỏ nhất được hỗ trợ là 0,012), và chuẩn hóa màu khôi phục không quá 8\% khoảng cách. Tỉ số độ rộng giữa khoảng tin cậy theo cụm và theo ảnh thay đổi theo phép so sánh, từ 0,93 đến 4,07 trên các bộ ngoài; trong mô phỏng, suy luận theo ảnh bác bỏ sai 56–60\% số lần. Kiểm tra dữ liệu phát hiện Kvasir-Sessile và CVC-300 là tập con của bộ khác. \textbf{Ý nghĩa.} Với các mô hình đã huấn luyện ở đây, khoảng cách liên miền thay đổi theo kiến trúc và tiền huấn luyện, còn màu toàn cục giải thích rất ít; báo cáo liên trung tâm cần chia và suy luận theo cụm, và phải đo báo động giả bên cạnh Dice. Thêm khung không polyp vào huấn luyện đưa báo động giả trên khung giữ riêng từ 65\% xuống 0\%, nhưng một phần mức giảm là lối tắt theo dấu vết thiết bị; khi dấu vết đó được đồng nhất trên mọi ảnh rồi huấn luyện lại, báo động giả còn 9\%, còn tỉ lệ ảnh có polyp bị bỏ sót hoàn toàn ở ColonDB và ETIS tăng từ 5--6\% lên 19--22\%.
+
+\medskip\noindent\textbf{Từ khóa:} phân đoạn polyp; tổng quát hóa miền một nguồn; rò rỉ dữ liệu; bootstrap theo cụm; tăng cường màu; nội soi đại tràng.
+
+% ================================================================ KÝ HIỆU
+\section*{Danh mục ký hiệu và thuật ngữ viết tắt}
+\subsection*{Ký hiệu}
+\begin{longtable}{@{}p{3.2cm}p{11.5cm}@{}}
+\toprule
+$x,\ y$ & Ảnh nội soi $x\in\mathbb{R}^{H\times W\times 3}$ và mặt nạ nhị phân $y\in\{0,1\}^{H\times W}$\\
+$\mathcal{S},\ \mathcal{T}_k$ & Miền nguồn (Kvasir-SEG) và miền đích thứ $k$ (CVC-ClinicDB, CVC-ColonDB, ETIS)\\
+$f_\theta,\ p,\ \hat y$ & Mô hình, bản đồ xác suất $p=\sigma(f_\theta(x))$, dự đoán $\hat y=\mathbb{1}[p\ge 0{,}5]$\\
+$\mathcal{A}$ & Phân bố phép tăng cường ngoại quan\\
+$\mathrm{Gap}_k$ & Khoảng cách liên miền: Dice nguồn trừ Dice trên miền đích $k$\\
+$h^d_i,\ h^p_i,\ d_H$ & Mã băm dHash, pHash 64 bit của ảnh $i$; khoảng cách Hamming\\
+$\tau$ & Ngưỡng Hamming để nối hai ảnh vào cùng cụm\\
+$n,\ m,\ \rho,\ n_\text{eff}$ & Số ảnh, số cụm, hệ số tương quan nội cụm (ICC), cỡ mẫu hiệu dụng\\
+$d^A_{s,i}$ & Dice của cấu hình $A$, seed $s$, ảnh $i$\\
+$\Delta_i,\ \hat\Delta,\ D_c$ & Hiệu ghép cặp của ảnh $i$ (trung bình qua seed), ước lượng hiệu, tổng hiệu trong cụm $c$\\
+$B,\ R$ & Số vòng bootstrap, số lần hoán dấu\\
+$R_k$ & Tỉ lệ khoảng cách được khôi phục khi chuẩn hóa màu miền đích $k$\\
+\bottomrule
+\end{longtable}
+\subsection*{Thuật ngữ viết tắt}
+\begin{longtable}{@{}p{3.2cm}p{11.5cm}@{}}
+\toprule
+ADR & Tỉ lệ phát hiện u tuyến (\emph{adenoma detection rate})\\
+CI & Khoảng tin cậy (\emph{confidence interval})\\
+CNN & Mạng nơ-ron tích chập\\
+DG & Tổng quát hóa miền (\emph{domain generalisation})\\
+FDA & Thích nghi miền Fourier, ở đây dùng như phép hoán đổi biên độ tần thấp\\
+FLOPs & Số phép toán dấu phẩy động\\
+FPN & Mạng kim tự tháp đặc trưng (\emph{feature pyramid network})\\
+HD95 & Khoảng cách Hausdorff phân vị 95\\
+ICC & Hệ số tương quan nội cụm\\
+MiT & Bộ mã hóa Mix Transformer của SegFormer\\
+NSD & Normalized Surface Dice\\
+OSF & Open Science Framework (nền tảng đăng ký trước)\\
+RQ & Câu hỏi nghiên cứu\\
+SOTA & Phương pháp hiện đại nhất\\
+\bottomrule
+\end{longtable}
+
+
+\input{ch1}
+\input{ch2}
+\input{ch3}
+\input{ch4}
+\input{ch5}
+\input{ch6}
+\input{ch7}
+\input{back}
+\input{refs}
+\appendix
+\input{appendix}
+\end{document}

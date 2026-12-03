@@ -1,0 +1,11 @@
+image_size: 160
+batch_size: 8
+num_workers: 0
+max_epochs: 12
+patience: 5
+warmup_epochs: 1
+amp: false
+seeds: [42]
+extra_seeds: {}
+stats: {bootstrap: 10000, permutations: 20000}
+e9: {folds: 3, epochs: 12, seed: 42, lr_from: P3}   # cắt giảm đã khai báo trước: E9 còn 3 phần; epoch như các cấu hình thu nhỏ

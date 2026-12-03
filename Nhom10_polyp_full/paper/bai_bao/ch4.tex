@@ -1,0 +1,197 @@
+\section{Phương pháp nghiên cứu}\label{ch:method}
+
+\subsection{Phát biểu bài toán và ký hiệu}
+Gọi ảnh nội soi $x\in\mathbb{R}^{H\times W\times 3}$ và mặt nạ nhị phân $y\in\{0,1\}^{H\times W}$. Miền nguồn $\mathcal{S}$ là phân bố của Kvasir-SEG; các miền đích $\mathcal{T}_1,\mathcal{T}_2,\mathcal{T}_3$ là CVC-ClinicDB, CVC-ColonDB và ETIS. Mô hình $f_\theta$ cho bản đồ xác suất $p=\sigma(f_\theta(x))$ và dự đoán $\hat y=\mathbb{1}[p\ge 0{,}5]$. Huấn luyện cực tiểu rủi ro thực nghiệm có tăng cường trên tập huấn luyện nguồn:
+\begin{equation}\label{eq:erm}
+\hat\theta=\operatorname*{arg\,min}_\theta\ \frac{1}{|D^\text{tr}_S|}\sum_{(x,y)\in D^\text{tr}_S}\E_{a\sim\mathcal{A}}\Big[\mathcal{L}\big(f_\theta(a(x)),\,y\big)\Big],
+\end{equation}
+trong đó $\mathcal{A}$ là phân bố phép tăng cường ngoại quan, biến can thiệp chính của RQ3. Mọi lựa chọn siêu tham số chỉ dùng tập kiểm định nguồn $D^\text{val}_S$. Đại lượng quan tâm là khoảng cách liên miền của miền đích $k$:
+\begin{equation}\label{eq:gap}
+\mathrm{Gap}_k=\E_{\mathcal{S}}\!\left[\mathrm{Dice}(\hat y,y)\right]-\E_{\mathcal{T}_k}\!\left[\mathrm{Dice}(\hat y,y)\right].
+\end{equation}
+
+Theo Ben-David và cộng sự~\cite{bendavid}, với mọi giả thuyết $h$ trong lớp $\mathcal{H}$:
+\begin{equation}\label{eq:bendavid}
+\epsilon_{\mathcal{T}}(h)\le\epsilon_{\mathcal{S}}(h)+\tfrac12\, d_{\mathcal{H}\Delta\mathcal{H}}(\mathcal{S},\mathcal{T})+\lambda^\star,
+\end{equation}
+với $\lambda^\star$ là sai số của bộ phân loại lý tưởng chung cho cả hai miền. Không thấy dữ liệu đích, chỉ có thể giảm số hạng khoảng cách bằng cách làm biểu diễn bất biến với các yếu tố thay đổi giữa miền. Chúng tôi phân biệt ba nguồn khác biệt:
+\begin{enumerate*}[label=(\roman*)]
+\item \emph{ngoại quan}: màu, độ sáng, độ nét;
+\item \emph{quy ước nhãn}: cách vẽ biên của từng bộ;
+\item \emph{phân bố đối tượng}: kích thước, hình thái.
+\end{enumerate*}
+Tăng cường màu chỉ tác động lên nguồn thứ nhất. Quy ước nhãn làm tăng $\lambda^\star$ và không giảm được bằng bất kỳ phép tăng cường nào. Vì vậy thiết kế phải tách được nguồn thứ nhất khỏi hai nguồn còn lại (\cref{sec:ladder,sec:cf}).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig1_pipeline.pdf}
+\caption[{Sơ đồ tổng thể}]{Sơ đồ tổng thể. (a) Kvasir-SEG được gom cụm ảnh gần trùng và chia theo cụm. (b) Tám cấu hình E1–E8 kết hợp ba kiến trúc và năm chế độ tăng cường ngoại quan, huấn luyện với ba seed; tốc độ học và checkpoint chỉ chọn trên Kvasir-val, rồi chốt cấu hình theo giao thức đã khai báo. (c) Đánh giá đúng một lần trên tập kiểm tra trong miền và ba bộ ngoài, suy luận theo cụm. (d) E9 đo mức thổi phồng do rò rỉ trên CVC-ClinicDB. Sơ đồ mô tả thiết kế dự kiến; bản đã chạy dùng cấu hình thu nhỏ (\cref{sec:pilot}).}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Kiến trúc đại diện và cân bằng dung lượng}
+\paragraph{Động cơ.} Bộ mã hóa Transformer được cho là dựa vào hình dạng toàn cục nhiều hơn, trong khi CNN huấn luyện trên ImageNet thiên về kết cấu~\cite{geirhos,naseer}. Kết cấu và màu niêm mạc thay đổi theo thiết bị, còn hình dạng polyp ổn định hơn, nên Transformer có thể sụt ít hơn khi đổi miền (H1).
+
+\paragraph{Thiết kế.} Ba kiến trúc đại diện ba thiên kiến quy nạp, cùng cài đặt trong Segmentation Models PyTorch~\cite{smp,pytorch} để mọi thành phần ngoài bộ mã hóa và giải mã là như nhau: U-Net với ResNet-34~\cite{unet,resnet}, FPN~\cite{fpn} với MiT-B2 của SegFormer~\cite{segformer}, và DeepLabV3+ với ResNet-50~\cite{deeplab}. Chuẩn hóa ImageNet nằm trong mô hình, nên đầu vào là ảnh $[0,1]$. Cấu hình E2 dùng đúng kiến trúc E3 nhưng khởi tạo ngẫu nhiên, để kiểm tra vai trò của tiền huấn luyện (H2). Số tham số được cân bằng trong khoảng 24–27 triệu (\cref{tab:complexity}), để so sánh kiến trúc không bị gây nhiễu bởi dung lượng.
+
+\begin{table}[ht]
+\centering\small
+\caption[{Độ phức tạp ở đầu vào $1\times3\times352\times352$, đo bằng bộ đếm FLOP của PyTorch (số đo thật)}]{Độ phức tạp ở đầu vào $1\times3\times352\times352$, đo bằng bộ đếm FLOP của PyTorch (số đo thật). Độ trễ đo trên CPU một luồng, chỉ để so sánh tương đối. Chi phí tăng cường đo trên ảnh $576\times720$.}\label{tab:complexity}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Cấu hình & Kiến trúc / bộ mã hóa & Tham số (M) & Mã hóa (M) & GFLOPs & GMACs & CPU (ms)\\
+\midrule
+E1 & U-Net / ResNet-34 & 24,44 & 21,28 & 29,55 & 14,77 & 353\\
+E2–E7, E9 & FPN / MiT-B2 & 26,08 & 24,20 & 25,03 & 12,52 & 519\\
+E8 & DeepLabV3+ / ResNet-50 & 26,68 & 23,51 & 34,56 & 17,28 & 291\\
+\midrule
+\multicolumn{7}{@{}p{0.97\linewidth}}{\footnotesize Tăng cường trên CPU: trao đổi Lab (E5) 66 ms/ảnh; FDA (E6) 146 ms/ảnh; RandConv (E7) chạy trên GPU, không đáng kể.}\\
+\multicolumn{7}{@{}p{0.97\linewidth}}{\footnotesize Không phép tăng cường nào thay đổi chi phí suy luận.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hàm mục tiêu và chiến lược tối ưu}
+Hàm mất mát là tổng entropy chéo nhị phân và Dice mềm \emph{tính theo từng ảnh} rồi lấy trung bình trong lô, với $\epsilon=1$:
+\begin{equation}\label{eq:loss}
+\mathcal{L}=\mathcal{L}_\text{BCE}+\frac1B\sum_{b=1}^{B}\left(1-\frac{2\sum_i p_{b,i}\,y_{b,i}+\epsilon}{\sum_i p_{b,i}+\sum_i y_{b,i}+\epsilon}\right).
+\end{equation}
+BCE cho gradient ổn định theo điểm ảnh; Dice bù mất cân bằng lớp, vì polyp thường chiếm dưới 20\% diện tích. Dice được tính theo ảnh thay vì theo lô để polyp nhỏ không bị polyp lớn lấn át.
+
+Tối ưu bằng AdamW~\cite{adamw} với suy giảm trọng số $10^{-4}$. Lịch học khởi động tuyến tính 3 epoch rồi giảm theo cosine về 0. Các thiết lập còn lại: lô 16, ảnh $352\times352$ cố định, độ chính xác hỗn hợp, cắt chuẩn gradient 1,0, tối đa 100 epoch, dừng sớm sau 15 epoch không cải thiện Dice trên Kvasir-val. Tốc độ học chọn riêng cho từng cấu hình từ $\{5\times10^{-5},\,2\times10^{-4},\,8\times10^{-4}\}$ với seed 42, cùng ngân sách và luật dừng như huấn luyện chính. Độ phân giải không bao giờ bị giảm khi thiếu tài nguyên, vì polyp nhỏ ở ETIS sẽ bị ảnh hưởng nhiều nhất và gây nhiễu mọi so sánh.
+
+\subsection{Thang can thiệp ngoại quan có cấu trúc}\label{sec:ladder}
+\paragraph{Động cơ.} Để kiểm định vai trò của màu, các phép tăng cường được sắp thành thang từ hẹp đến rộng. Mỗi cấu hình E4–E7 thêm đúng một phép vào cấu hình tham chiếu E3, nên chênh lệch với E3 quy được cho phép đó. Mọi cấu hình dùng chung khối hình học: lật ngang và dọc, xoay bội $90^\circ$, biến đổi affine (dịch 10\%, co giãn 0,75–1,25, xoay $\pm30^\circ$). Ảnh và mặt nạ đi qua cùng phép biến đổi; mặt nạ dùng nội suy gần nhất.
+
+\paragraph{E4 – Rung màu tổng quát.} Độ sáng, độ tương phản, độ bão hòa $\pm20\%$, sắc độ $\pm0{,}05$, xác suất 0,8. Đây là đối chứng: đổi màu ngẫu nhiên, không theo phân bố ảnh thật.
+
+\paragraph{E5 – Trao đổi thống kê màu Lab (đề xuất).} Với xác suất 0,5, lấy ngẫu nhiên ảnh tham chiếu $r$ khác trong tập huấn luyện. Chuyển trung bình và độ lệch chuẩn từng kênh Lab của ảnh $x$ sang thống kê của $r$~\cite{reinhard}, có nhiễu nhân để ngoại suy ra ngoài phân bố nguồn:
+\begin{equation}\label{eq:lab}
+x'_c=\frac{x_c-\mu_c(x)}{\sigma_c(x)}\,\tilde\sigma_c+\tilde\mu_c,\quad
+\tilde\mu_c=\mu_c(r)\,u_c,\ \ \tilde\sigma_c=\sigma_c(r)\,v_c,\quad
+u_c\sim\mathcal{U}[0{,}9;1{,}1],\ v_c\sim\mathcal{U}[0{,}8;1{,}2],
+\end{equation}
+với $c\in\{L,a,b\}$. Thống kê chỉ tính trên các điểm có $L>5$ để loại viền đen của ảnh nội soi, và viền đen được giữ nguyên để không tạo cạnh giả. Phép này đổi phân bố màu toàn cục nhưng giữ cấu trúc và kết cấu. Không gian Lab được chọn vì tách độ sáng ($L$) khỏi sắc độ ($a,b$) và gần với cảm nhận của mắt.
+
+\paragraph{E6 – Hoán đổi biên độ Fourier.} Thay phần biên độ tần thấp trong cửa sổ bán kính $\beta\min(H,W)$, với $\beta\sim\mathcal{U}[0{,}01;0{,}05]$, bằng biên độ của một ảnh huấn luyện khác, giữ nguyên pha~\cite{fda,fact}:
+\begin{equation}\label{eq:fda}
+x'=\mathcal{F}^{-1}\!\Big(\big[M_\beta\odot|\mathcal{F}(r)|+(1-M_\beta)\odot|\mathcal{F}(x)|\big]\,e^{\,j\angle\mathcal{F}(x)}\Big).
+\end{equation}
+
+\paragraph{E7 – RandConv.} Mỗi lô, ảnh đi qua một lớp tích chập kích thước $k\in\{1,3,5,7\}$ với trọng số $\sim\mathcal{N}(0,1/(3k^2))$. Đầu ra được chuẩn hóa lại trung bình và độ lệch chuẩn từng kênh, rồi trộn với ảnh gốc theo $\alpha\sim\mathcal{U}(0,1)$~\cite{randconv,prorandconv}. Phép này đổi cả màu lẫn kết cấu cục bộ.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig2_aug.png}
+\caption[{Bốn phép tăng cường áp lên ảnh tổng hợp minh họa, sinh trực tiếp bằng mã nguồn của nghiên cứu}]{Bốn phép tăng cường áp lên ảnh tổng hợp minh họa, sinh trực tiếp bằng mã nguồn của nghiên cứu. E5 chỉ đổi thống kê màu toàn cục; E6 đổi thêm độ sáng tần thấp; E7 đổi cả kết cấu. Viền màu ở E7 là hiệu ứng tích chập tại biên vùng đen.}\label{fig:aug}
+\end{figure}
+
+\subsection{Khung đánh giá và suy luận thống kê}
+\subsubsection{Hệ thống độ đo đa chiều}\label{sec:metrics}
+Dice theo ảnh là độ đo chính, tính trung bình theo ảnh như giao thức PraNet để so sánh được với văn liệu. IoU, độ chính xác và độ nhạy là độ đo phụ~\cite{metricsreloaded}. Quy ước: dự đoán và nhãn cùng rỗng cho Dice bằng 1.
+\begin{equation}
+\mathrm{Dice}=\frac{2TP}{2TP+FP+FN},\qquad \mathrm{IoU}=\frac{TP}{TP+FP+FN}.
+\end{equation}
+\begin{itemize}
+\item \textbf{HD95} không xác định khi dự đoán rỗng. Thay vì gán đường chéo ảnh, cách khiến trung bình bị chi phối bởi vài ảnh~\cite{pitfalls}, ta báo cáo HD95 trên ảnh có dự đoán không rỗng, kèm tỉ lệ dự đoán rỗng như một độ đo độc lập.
+\item \textbf{NSD}~\cite{nikolov} là tỉ lệ điểm biên của hai bên nằm trong dung sai bằng 1\% đường chéo ảnh. NSD bỏ qua lệch biên nhỏ hơn dung sai, nên ít nhạy với khác biệt quy ước vẽ biên giữa các trung tâm.
+\item \textbf{Mức polyp:} mỗi thành phần liên thông của nhãn là một polyp, được coi là phát hiện nếu IoU với hợp các thành phần dự đoán chạm nó đạt 0,5. Độ nhạy được phân tầng theo kích thước: nhỏ dưới 1\%, vừa 1–5\%, lớn trên 5\% diện tích ảnh.
+\item \textbf{Báo động giả:} trên khung âm tính, khung bị tính là báo động giả khi diện tích dự đoán vượt 0,1\% ảnh.
+\end{itemize}
+Ngưỡng 0,5 cố định cho mọi mô hình, không tối ưu theo tập. Dự đoán được nội suy song tuyến về độ phân giải gốc trước khi lấy ngưỡng.
+
+\subsubsection{Suy luận thống kê theo cụm}\label{sec:stats}
+\paragraph{Đại lượng ước lượng.} Gọi $d^A_{s,i}$ là Dice của cấu hình $A$ với seed $s$ trên ảnh $i$. Hiệu ghép cặp, lấy trung bình qua seed:
+\begin{equation}\label{eq:delta}
+\Delta_i=\frac{1}{|S|}\sum_{s\in S}\left(d^A_{s,i}-d^B_{s,i}\right),\qquad \hat\Delta=\frac1n\sum_{i=1}^n\Delta_i.
+\end{equation}
+Seed $s$ của $A$ được ghép với seed $s$ của $B$.
+
+\paragraph{Khoảng tin cậy: bootstrap phân tầng hai cấp.} Mỗi vòng lấy mẫu có hoàn lại $|S|$ seed, rồi lấy mẫu có hoàn lại $m$ cụm (lấy trong từng bộ khi gộp các bộ ngoài), rồi tính $\hat\Delta$ trên mọi ảnh thuộc các cụm được chọn~\cite{efron,fieldwelsh}. Khoảng tin cậy là khoảng phân vị 2,5–97,5 trên $B=10\,000$ vòng (\cref{alg:boot}).
+
+\paragraph{Giá trị $p$: kiểm định hoán dấu theo cụm.} Gọi $D_c=\sum_{i\in c}\Delta_i$. Dưới $H_0$, nhãn $A$ và $B$ hoán đổi được trong từng cụm, nên dấu của $D_c$ đối xứng:
+\begin{equation}\label{eq:perm}
+T=\frac1n\sum_{c=1}^m D_c,\qquad T^{(r)}=\frac1n\sum_{c=1}^m\varepsilon^{(r)}_c D_c,\ \ \varepsilon^{(r)}_c\in\{\pm1\},\qquad
+p=\frac{1+\#\{r:|T^{(r)}|\ge|T|\}}{1+R},
+\end{equation}
+với $R=20\,000$; khi $m\le15$, liệt kê đủ $2^m$ cấu hình dấu. Holm~\cite{holm} được áp cho năm so sánh C1–C5 trong mỗi tập, $\alpha=0{,}05$, hai phía. Chứng minh tính hợp lệ ở \cref{app:proof}.
+
+\begin{algorithm}[ht]
+\caption[{Bootstrap phân tầng theo seed và cụm (vector hóa)}]{Bootstrap phân tầng theo seed và cụm (vector hóa)}\label{alg:boot}
+\KwIn{Ma trận hiệu $\mathbf{D}\in\mathbb{R}^{|S|\times n}$; nhãn cụm; tầng (bộ dữ liệu); $B$}
+\KwOut{Khoảng tin cậy $[\ell,u]$}
+Tính tổng theo cụm $C_{s,c}=\sum_{i\in c}D_{s,i}$ và cỡ cụm $n_c$\;
+\For{$b\gets1$ \KwTo $B$}{
+  $\mathbf{v}^{(b)}\sim\operatorname{Multinomial}(|S|,\mathbf{1}/|S|)$ \tcp*{trọng số seed}
+  \lForEach{tầng $g$}{$\mathbf{w}^{(b)}_g\sim\operatorname{Multinomial}(m_g,\mathbf{1}/m_g)$}
+  $\hat\Delta^{(b)}\gets\dfrac{\sum_c w^{(b)}_c\,(\mathbf{v}^{(b)\top}C_{\cdot,c})/|S|}{\sum_c w^{(b)}_c n_c}$\;}
+$[\ell,u]\gets$ phân vị 2,5\% và 97,5\% của $\{\hat\Delta^{(b)}\}$\;
+\end{algorithm}
+
+\paragraph{Đối chứng phương pháp.} Mọi so sánh cũng được tính lại với \emph{mỗi ảnh là một cụm}, tức giả định độc lập sai. Tỉ số độ rộng khoảng tin cậy theo cụm trên theo ảnh được báo cáo cho RQ1 (\cref{sec:pilotext}).
+
+\paragraph{Cơ chế màu, quan sát (H3a).} Với ảnh đích $i$, khoảng cách màu là khoảng cách Mahalanobis giữa vector Lab 6 chiều (trung bình và độ lệch chuẩn ba kênh) của ảnh và phân bố Kvasir-train, với hiệp phương sai co rút 10\% về đường chéo. Dice trung bình qua seed được hồi quy:
+\begin{equation}\label{eq:reg}
+\mathrm{Dice}_i=\beta_0+\beta_1\,\mathrm{dist}_i+\beta_2\log(\mathrm{area}_i)+\beta_3\,\mathrm{contrast}_i+\beta_4\,\mathrm{sharp}_i+\gamma_{\mathrm{set}(i)}+\varepsilon_i,
+\end{equation}
+với sai số chuẩn vững theo cụm. H3a dự đoán $\beta_1<0$.
+
+
+\paragraph{Điều hồi quy này trả lời được.} Vì có hiệu ứng cố định theo miền, hệ số của khoảng cách màu chỉ đo liên hệ trong từng miền. Hồi quy không định danh được vai trò của khác biệt màu giữa các miền; vai trò đó được đánh giá bằng can thiệp phản thực tế. Giả định định danh của $R_k$: phép chuẩn hóa chỉ thay đổi thống kê màu bậc một và bậc hai toàn cục và giữ nguyên nội dung ảnh, nên $R_k$ chỉ nói về màu toàn cục.
+\subsubsection{Định lượng đóng góp của màu: thí nghiệm phản thực tế}\label{sec:cf}
+Ảnh đích được chuẩn hóa màu Lab về thống kê trung bình của Kvasir-train bằng \cref{eq:lab} (không nhiễu), rồi đánh giá lại cùng checkpoint. Tỉ lệ khoảng cách được khôi phục là:
+\begin{equation}\label{eq:rk}
+R_k=\frac{\mathrm{Dice}^\text{norm}_{\mathcal{T}_k}-\mathrm{Dice}^\text{orig}_{\mathcal{T}_k}}{\mathrm{Dice}_{\mathcal{S}}-\mathrm{Dice}^\text{orig}_{\mathcal{T}_k}}.
+\end{equation}
+$R_k$ gần 0 nghĩa là màu toàn cục gần như không giải thích khoảng cách; gần 1 nghĩa là giải thích phần lớn. Kiểm tra ngược chuyển màu Kvasir-test sang thống kê từng bộ đích: nếu màu là nguyên nhân, Dice phải giảm. Khoảng tin cậy của $R_k$ lấy từ bootstrap ghép cặp tử số và bootstrap độc lập mẫu số. Đây là phân tích duy nhất trong đề tài cho phép phát biểu \emph{nhân quả}, vì chỉ ở đây có can thiệp trên đầu vào với mô hình giữ cố định.
+
+\subsection{Kiểm chứng phương pháp thống kê bằng mô phỏng}\label{sec:sim}
+Trước khi dùng trên dữ liệu thật, bootstrap và kiểm định hoán dấu được kiểm chứng bằng mô phỏng. Thiết lập: 20 cụm × 15 ảnh, 3 seed, hiệu ứng cụm có độ lệch chuẩn từ 0 đến 0,08, nhiễu ảnh 0,03, và 200 lần lặp dưới $H_0$ cho mỗi mức (\cref{fig:sim}, \cref{tab:sim}).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.92\textwidth]{fig3_sim.png}
+\caption[{Kiểm chứng bằng mô phỏng (số liệu thật từ tests/ và figs.py)}]{Kiểm chứng bằng mô phỏng (số liệu thật từ \code{tests/} và \code{figs.py}). (a) Tỉ lệ bác bỏ sai dưới $H_0$ theo ICC: suy luận theo ảnh vượt xa 5\% ngay khi có tương quan nội cụm, còn suy luận theo cụm giữ gần 5\%. (b) Độ phủ thực nghiệm của khoảng tin cậy 95\% bootstrap phân tầng.}\label{fig:sim}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\caption[{Kết quả mô phỏng: 200 lần lặp mỗi mức, $B=400$, $R=400$}]{Kết quả mô phỏng: 200 lần lặp mỗi mức, $B=400$, $R=400$.}\label{tab:sim}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+ICC & Bác bỏ sai, theo ảnh & Bác bỏ sai, theo cụm & Độ phủ CI 95\%, theo cụm\\
+\midrule
+0,00 & 7,5\% & 5,0\% & 99,0\%\\
+0,57 & 56,0\% & 4,5\% & 93,5\%\\
+0,84 & 59,5\% & 7,0\% & 91,0\%\\
+0,96 & 56,5\% & 4,5\% & 92,5\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Khi ICC $\ge0{,}57$, kiểm định theo ảnh bác bỏ sai 56–60\% số lần, tức gấp hơn mười lần mức danh nghĩa. Kiểm định theo cụm giữ ở 4,5–7,0\%. Khoảng tin cậy theo cụm phủ 91–94\%, hơi dưới 95\% như thường gặp khi chỉ có 20 cụm~\cite{cameron}. Với ICC bằng 0, độ phủ 99\% phản ánh tầng seed làm khoảng tin cậy rộng hơn khi không có hiệu ứng cụm.
+
+Một lần mô phỏng với cấu trúc giống CVC-ClinicDB (29 cụm × 21 khung, không có hiệu thật) cho minh họa cụ thể. Khoảng tin cậy theo cụm rộng 0,030 Dice, gấp 3,7 lần khoảng theo ảnh (0,008). Kiểm định theo ảnh cho $p=0{,}015$, tức một kết luận "có ý nghĩa" sai, trong khi kiểm định theo cụm cho $p=0{,}57$.
+
+\subsection{Thiết kế thí nghiệm và chi tiết cài đặt}\label{sec:design}
+\begin{table}[ht]
+\centering\small
+\caption[{Chín thí nghiệm}]{Chín thí nghiệm. E1–E8 chạy với seed 42, 123, 2024; E3 và E5 thêm seed 7 và 31415 nếu ngân sách cho phép (khai báo trước).}\label{tab:design}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Mã & Mô hình & Khởi tạo & Tăng cường ngoại quan & Vai trò\\
+\midrule
+E1 & U-Net, ResNet-34 & ImageNet & không & RQ2 (C1)\\
+E2 & FPN, MiT-B2 & ngẫu nhiên & không & RQ2 (C3)\\
+E3 & FPN, MiT-B2 & ImageNet & không & tham chiếu\\
+E4 & FPN, MiT-B2 & ImageNet & rung màu & RQ3, đối chứng (C5)\\
+E5 & FPN, MiT-B2 & ImageNet & trao đổi Lab & RQ3, H3b (C4, C5)\\
+E6 & FPN, MiT-B2 & ImageNet & hoán đổi biên độ Fourier & cơ sở DG, mô tả\\
+E7 & FPN, MiT-B2 & ImageNet & RandConv & cơ sở DG, mô tả\\
+E8 & DeepLabV3+, ResNet-50 & ImageNet & không & RQ2 (C2)\\
+E9 & FPN, MiT-B2 & ImageNet & không & RQ1, CVC-ClinicDB\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Thiết kế dự kiến và thiết kế đã chạy.} Bảng trên là thiết kế dự kiến. Nghiên cứu này chạy thiết kế đó ở quy mô thu nhỏ: MiT-B0 thay MiT-B2, RegNetX-800MF thay ResNet-34/50, ảnh 160 px, 12 epoch, một seed, E9 ba phần (\cref{sec:pilot,sec:reduced}).
+
+\paragraph{E9.} E9 huấn luyện trên chính CVC-ClinicDB, tách hoàn toàn khỏi E1–E8. Thiết kế dự kiến gồm hai sơ đồ kiểm định chéo 5 phần (60 epoch mỗi phần) trên cùng 612 ảnh; bản đã chạy ở quy mô thu nhỏ dùng 3 phần và 12 epoch theo thứ tự cắt giảm đã khai báo (\cref{sec:e9}). Hai sơ đồ là KFold xáo trộn theo khung và GroupKFold theo chuỗi. Mỗi phần huấn luyện 60 epoch cố định, không dừng sớm, với tốc độ học của E3. Mỗi ảnh nhận đúng một dự đoán ngoài phần trong mỗi sơ đồ, nên hai sơ đồ so được ghép cặp trên cùng ảnh, với khoảng tin cậy bootstrap theo chuỗi.
+
+\paragraph{Cài đặt.} Phần cứng đã chạy: một nhân CPU, không GPU. Thư viện: PyTorch 2.5.1, segmentation\_models\_pytorch 0.3.4, timm 0.9.16, albumentations 1.4.18. Seed được đặt cho Python, NumPy, PyTorch và từng worker; cuDNN chạy ở chế độ tất định. Ở quy mô thu nhỏ (\cref{sec:pilot}), một epoch mất 68 giây với MiT-B0; tổng thời gian huấn luyện là 2,8 giờ CPU. Khi thiếu tài nguyên, thứ tự cắt giảm đã khai báo trước là: seed bổ sung, rồi E8, rồi rút E9 còn 3 phần, rồi giảm số epoch tối đa cho mọi cấu hình. Siêu tham số đầy đủ ở \cref{app:hyper}.

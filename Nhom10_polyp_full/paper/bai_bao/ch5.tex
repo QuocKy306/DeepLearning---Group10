@@ -1,0 +1,359 @@
+\section{Kết quả thực nghiệm và phân tích}\label{ch:results}
+\begin{luuy}[title=Cách đọc phần này]
+\small Mọi kết quả trong phần này là số đo thật ở quy mô thu nhỏ (\cref{sec:pilot}). Quy tắc diễn giải được cố định trước khi có số liệu (\cref{ch:discussion}); các bảng được sinh trực tiếp từ \code{reports/}.
+\end{luuy}
+
+\subsection{Thiết lập quy mô thu nhỏ và kết quả trong miền}\label{sec:pilot}
+\begin{luuy}[title=Phạm vi của mục này]
+\small Đây là thí nghiệm thử chạy trên một nhân CPU, \emph{không} phải thiết kế chính. Khác biệt so với thiết kế: bộ mã hóa MiT-B0 (5,08 triệu tham số) thay vì MiT-B2; ảnh 160 px (đọc từ bản thu nhỏ cạnh dài 384 px) thay vì 352 px; 12 epoch, dừng sớm sau 5; một seed; tốc độ học cố định $2\times10^{-4}$, không tìm lưới. Ban đầu chỉ có dữ liệu trong miền; kết quả ngoài miền ở \cref{sec:pilotext}. Các cấu hình CNN dùng RegNetX-800MF vì trọng số ResNet không tải được trong môi trường chạy (\cref{sec:reduced}). Mục này gồm ba mô hình: P2, P3 và P5 (thêm trao đổi Lab, \cref{sec:robust}). Kết quả chỉ trả lời câu hỏi trong miền tương tự C3 (tiền huấn luyện), độ bền dưới dịch chuyển tổng hợp, và kiểm chứng toàn bộ quy trình trên dữ liệu thật. Thiết kế đầy đủ trên GPU được mô tả ở \cref{app:full}.
+\end{luuy}
+
+Hai cấu hình dùng chung mọi thứ trừ khởi tạo: P3 (FPN/MiT-B0, ImageNet) và P2 (cùng kiến trúc, khởi tạo ngẫu nhiên). Chia tập theo cụm như \cref{sec:cluster}; đánh giá trên 100 ảnh Kvasir-test, gồm 14 ảnh polyp không cuống. Mỗi epoch mất khoảng 68 giây. P3 đạt Dice kiểm định tốt nhất 0,855 ở epoch 9; P2 dừng ở 0,557 sau 12 epoch (\cref{fig:pilotcurve}).
+
+\begin{table}[ht]
+\centering\small
+\caption[Thí nghiệm thử: P3 (ImageNet) và P2 (ngẫu nhiên) trên Kvasir-test]{Thí nghiệm thử: P3 (ImageNet) và P2 (ngẫu nhiên) trên Kvasir-test. mDice kèm CI 95\% bootstrap theo cụm ($B=10\,000$); hiệu ghép cặp với $p$ hoán dấu theo cụm (với 14 ảnh, liệt kê đủ $2^{14}$ cấu hình dấu). Một seed, nên tầng seed của bootstrap không có tác dụng.}\label{tab:pilot}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Tập con & $n$ (cụm) & P3 & P2 & Hiệu P3$-$P2 [CI 95\%], $p$\\
+\midrule
+Toàn bộ Kvasir-test & 100 (100) & 0,850 [0,810; 0,884] & 0,556 [0,503; 0,608] & 0,294 [0,242; 0,348], $p<0{,}001$\\
+Polyp không cuống & 14 (14) & 0,697 [0,532; 0,834] & 0,294 [0,185; 0,404] & 0,403 [0,212; 0,585], $p=0{,}002$\\
+Còn lại & 86 (86) & 0,875 [0,839; 0,906] & 0,599 [0,544; 0,650] & 0,276 [0,226; 0,329], $p<0{,}001$\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption[Độ đo phụ của thí nghiệm thử trên Kvasir-test]{Độ đo phụ của thí nghiệm thử trên Kvasir-test. HD95 tính ở bản thu nhỏ cạnh dài 384 px nên không so trực tiếp với văn liệu.}\label{tab:pilot2}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Độ đo & P3 & P2\\
+\midrule
+mIoU & 0,775 & 0,432\\
+Độ chính xác / độ nhạy điểm ảnh & 0,865 / 0,888 & 0,615 / 0,631\\
+NSD (dung sai 1\% đường chéo) & 0,704 & 0,245\\
+HD95 trên ảnh không rỗng (px) & 39,9 & 89,9\\
+Tỉ lệ dự đoán rỗng & 1\% & 0\%\\
+Độ nhạy mức polyp: nhỏ / vừa / lớn & 0/3 · 18/23 · 73/80 & 0/3 · 5/23 · 41/80\\
+Thành phần dương tính giả mỗi ảnh & 0,25 & 0,79\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.9\textwidth]{fig5_pilot_curves.png}
+\caption{Đường cong huấn luyện của thí nghiệm thử: mất mát huấn luyện và Dice trên Kvasir-val theo epoch.}\label{fig:pilotcurve}
+\end{figure}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig7_pilot_examples.png}
+\caption[Ví dụ dự đoán của thí nghiệm thử trên Kvasir-test]{Ví dụ dự đoán trên Kvasir-test (xanh lá: nhãn; đỏ: dự đoán). Cột 3 là một ca thất bại: P3 bỏ sót hoàn toàn một polyp không cuống nhỏ ở vùng tối.}\label{fig:pilotex}
+\end{figure}
+
+\paragraph{Nhận xét.} Bốn quan sát, trong giới hạn của một thí nghiệm thử:
+\begin{enumerate}
+\item \textbf{Tiền huấn luyện quyết định khi dữ liệu ít.} Với 800 ảnh huấn luyện và 12 epoch, khởi tạo ImageNet tăng Dice trong miền 0,294. Mô hình khởi tạo ngẫu nhiên vẫn chưa hội tụ (mất mát còn giảm đều), nên hiệu này một phần phản ánh tốc độ hội tụ. Thiết kế chính dùng tối đa 100 epoch và sẽ tách được hai yếu tố này.
+\item \textbf{Hiệu lớn hơn trên polyp không cuống} (0,403 so với 0,276 ở phần còn lại), phù hợp với hướng của H2 rằng tiền huấn luyện giúp nhiều hơn ở trường hợp khó. Khoảng tin cậy trên 14 ảnh rộng, nên đây chỉ là gợi ý.
+\item \textbf{Polyp nhỏ là điểm yếu chung.} Cả ba vùng polyp dưới 1\% diện tích đều bị bỏ sót ở cả hai mô hình; cả ba nằm trong ảnh có nhiều polyp, và không ảnh kiểm tra nào có tổng diện tích polyp dưới 1\%, nên kết luận về polyp nhỏ trong miền dựa trên rất ít trường hợp. Dice của P3 tương quan dương với log diện tích polyp (Spearman $\rho=0{,}21$, $p=0{,}038$, không tính cụm). Ở 160 px, một polyp chiếm 1\% ảnh chỉ còn khoảng 16 × 16 điểm ảnh. Đây là lý do thiết kế chính cố định 352 px.
+\item \textbf{Trên Kvasir-test, khoảng tin cậy theo cụm gần như trùng khoảng theo ảnh} (hiệu toàn bộ: [0,242; 0,348] theo cụm, [0,241; 0,347] theo ảnh), vì 100 ảnh thuộc 100 cụm. Điều này phù hợp với \cref{sec:realdata}: ưu thế của suy luận theo cụm chỉ xuất hiện khi dữ liệu thật sự có cụm, như các bộ video ngoài miền.
+\end{enumerate}
+
+\subsubsection{Trao đổi màu Lab và độ bền dưới dịch chuyển có kiểm soát}\label{sec:robust}
+Cấu hình P5 giống hệt P3 nhưng thêm trao đổi màu Lab (\cref{eq:lab}), tức phiên bản thu nhỏ của E5. Vì chưa có tập ngoài miền, độ bền được đo bằng dịch chuyển có kiểm soát trên Kvasir-test: dịch kênh $a^*$, $b^*$, $L^*$ (±10, ±20 đơn vị Lab), đổi độ tương phản (×0,5 đến ×1,5), làm mờ Gauss ($\sigma$ đến 5 px) và nén JPEG (chất lượng đến 8). Mỗi điều kiện đánh giá lại cùng checkpoint trên 100 ảnh (\code{src/analysis/shift\_robustness.py}).
+
+\paragraph{Trong miền.} P5 đạt mDice 0,861 so với 0,850 của P3. Hiệu ghép cặp là 0,011 [$-$0,003; 0,029], $p=0{,}18$, tức không có ý nghĩa thống kê. Trên polyp không cuống, hiệu là 0,028 [$-$0,023; 0,089], $p=0{,}44$.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig8_robust.png}
+\caption[Độ bền của P2, P3, P5 dưới dịch chuyển có kiểm soát]{mDice trên Kvasir-test dưới sáu loại dịch chuyển có kiểm soát. Mô hình có tiền huấn luyện gần như bất biến với dịch màu toàn cục nhưng sụt khi ảnh mờ hoặc nén mạnh; mô hình khởi tạo ngẫu nhiên thì ngược lại.}\label{fig:robust}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\caption[Thay đổi Dice so với ảnh gốc ở các điều kiện khó nhất]{Thay đổi mDice so với ảnh gốc của cùng mô hình [CI 95\% bootstrap theo cụm], và hiệu P5$-$P3 ở cùng điều kiện. $p$ hoán dấu chưa hiệu chỉnh; sau Holm cho 7 so sánh, không hiệu nào còn ý nghĩa ở $\alpha=0{,}05$.}\label{tab:robust}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Điều kiện & P2 & P3 & P5 & P5$-$P3, $p$\\
+\midrule
+$L^*-20$ (tối đi) & $-$0,056 [$-$0,092; $-$0,020] & $-$0,020 [$-$0,045; 0,002] & $-$0,004 [$-$0,017; 0,009] & 0,027 [0,005; 0,055], 0,021\\
+$L^*+20$ (sáng lên) & $-$0,073 [$-$0,110; $-$0,039] & 0,003 [$-$0,009; 0,016] & $-$0,011 [$-$0,025; 0,002] & $-$0,003 [$-$0,019; 0,016], 0,77\\
+$a^*+20$ (đỏ hơn) & $-$0,052 [$-$0,081; $-$0,023] & $-$0,002 [$-$0,020; 0,016] & $-$0,011 [$-$0,025; 0,002] & 0,002 [$-$0,011; 0,017], 0,75\\
+$b^*-20$ (xanh hơn) & $-$0,054 [$-$0,082; $-$0,030] & $-$0,005 [$-$0,012; 0,002] & $-$0,003 [$-$0,008; 0,002] & 0,013 [$-$0,003; 0,032], 0,16\\
+Tương phản ×0,5 & $-$0,066 [$-$0,100; $-$0,032] & 0,002 [$-$0,008; 0,012] & $-$0,002 [$-$0,013; 0,007] & 0,007 [$-$0,006; 0,023], 0,39\\
+Làm mờ $\sigma=5$ & $-$0,004 [$-$0,017; 0,009] & $-$0,039 [$-$0,067; $-$0,012] & $-$0,052 [$-$0,080; $-$0,025] & $-$0,001 [$-$0,027; 0,022], 0,95\\
+JPEG chất lượng 8 & $-$0,026 [$-$0,046; $-$0,009] & $-$0,087 [$-$0,121; $-$0,053] & $-$0,073 [$-$0,102; $-$0,046] & 0,025 [0,004; 0,049], 0,028\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Phân loại lỗi và độ nhạy ngưỡng (P5).} Với ngưỡng 0,5, 79/100 ảnh đạt Dice $\ge$ 0,8. Phần còn lại gồm: 8 ảnh phân đoạn thừa (độ chính xác $<0{,}6$), 7 ảnh phân đoạn thiếu (độ nhạy $<0{,}6$), 4 ảnh lệch vị trí hoặc lỗi hỗn hợp, 1 ảnh có vùng dương tính giả thêm, và 1 ảnh bỏ sót hoàn toàn. Ảnh lỗi có polyp nhỏ hơn: diện tích trung vị 6,8\% so với 11,9\% ở ảnh tốt. Trong 14 ảnh không cuống, chỉ 8 đạt Dice $\ge$ 0,8. Độ nhạy mức polyp là 75/80 với polyp lớn, 17/23 với polyp vừa và 0/3 với polyp nhỏ. mDice gần như phẳng theo ngưỡng: 0,853; 0,858; 0,861; 0,863; 0,863 ở các ngưỡng 0,3–0,7. Vì vậy ngưỡng cố định 0,5 không làm lệch kết luận.
+
+\subsubsection{Kết quả ngoài miền của thí nghiệm thử}\label{sec:pilotext}
+Ba mô hình P2, P3, P5 được đánh giá đúng một lần trên 612 khung CVC-ClinicDB, 380 ảnh CVC-ColonDB và 196 ảnh ETIS (\cref{sec:extdata}). Suy luận dùng các cụm tái dựng; tập gộp lấy mẫu cụm trong từng bộ.
+
+\begin{table}[ht]
+\centering\small
+\caption[mDice trong miền và ngoài miền của thí nghiệm thử]{mDice [CI 95\% bootstrap theo cụm] của thí nghiệm thử; $m$ là số cụm. Khoảng cách liên miền là Dice Kvasir-test trừ Dice miền đích, CI từ hai bootstrap độc lập.}\label{tab:pilotext}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Mô hình & Kvasir-test ($m$=100) & ClinicDB ($m$=29) & ColonDB ($m$=9) & ETIS ($m$=17) & Gộp ngoài ($m$=55)\\
+\midrule
+P2 ngẫu nhiên & 0,556 [0,503; 0,608] & 0,456 [0,393; 0,520] & 0,279 [0,194; 0,337] & 0,293 [0,218; 0,365] & 0,372 [0,329; 0,418]\\
+P3 ImageNet & 0,850 [0,811; 0,885] & 0,814 [0,771; 0,850] & 0,673 [0,434; 0,768] & 0,584 [0,504; 0,668] & 0,731 [0,678; 0,771]\\
+P5 + trao đổi Lab & 0,861 [0,826; 0,893] & 0,812 [0,765; 0,849] & 0,684 [0,495; 0,758] & 0,578 [0,505; 0,648] & 0,732 [0,685; 0,769]\\
+\midrule
+Gap của P3 & — & 0,036 [$-$0,017; 0,091] & 0,177 [0,072; 0,423] & 0,266 [0,173; 0,354] & 0,119 [0,062; 0,183]\\
+Gap của P5 & — & 0,050 [$-$0,003; 0,107] & 0,178 [0,094; 0,370] & 0,283 [0,204; 0,363] & 0,129 [0,078; 0,186]\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption[So sánh ghép cặp ngoài miền: theo cụm và theo ảnh]{So sánh ghép cặp ngoài miền. Cột theo cụm là phương pháp của đề tài; cột theo ảnh là đối chứng, coi mỗi ảnh độc lập. $p_\text{H}$ là Holm cho hai so sánh trong mỗi tập. Tỉ số là độ rộng CI theo cụm chia theo ảnh.}\label{tab:pilotcomp}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Tập & So sánh & Hiệu [CI theo cụm], $p_\text{H}$ & CI theo ảnh, $p$ & Tỉ số độ rộng\\
+\midrule
+ClinicDB & P3$-$P2 & 0,358 [0,307; 0,412], $<$0,001 & [0,336; 0,380], $<$0,001 & 2,34\\
+ & P5$-$P3 & $-$0,002 [$-$0,009; 0,004], 0,54 & [$-$0,009; 0,005], 0,56 & 0,93\\
+ColonDB & P3$-$P2 & 0,394 [0,206; 0,490], 0,047 & [0,359; 0,429], $<$0,001 & 4,07\\
+ & P5$-$P3 & 0,011 [$-$0,015; 0,068], 0,53 & [$-$0,006; 0,027], 0,22 & 2,49\\
+ETIS & P3$-$P2 & 0,291 [0,228; 0,346], $<$0,001 & [0,246; 0,335], $<$0,001 & 1,34\\
+ & P5$-$P3 & $-$0,006 [$-$0,037; 0,026], 0,74 & [$-$0,029; 0,018], 0,65 & 1,36\\
+Gộp ngoài & P3$-$P2 & 0,358 [0,305; 0,406], $<$0,001 & [0,341; 0,376], $<$0,001 & 2,88\\
+ & P5$-$P3 & 0,001 [$-$0,009; 0,014], 0,82 & [$-$0,006; 0,009], 0,74 & 1,53\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig9_external.png}
+\caption[Kết quả ngoài miền của thí nghiệm thử]{(a) mDice với CI 95\% theo cụm trên Kvasir-test và ba bộ ngoài. (b) Tỉ số độ rộng CI theo cụm trên theo ảnh cho hai phép so sánh: 1,34–4,07 với P3$-$P2 và 0,93–2,49 với P5$-$P3.}\label{fig:pilotext}
+\end{figure}
+
+\paragraph{Cơ chế màu trên dữ liệu thật.} Thí nghiệm phản thực tế trên P3 cho $R_\text{ColonDB}=0{,}075$ [$-$0,116; 0,222] và $R_\text{ETIS}=0{,}001$ [$-$0,149; 0,143]. Với ClinicDB, khoảng cách quá nhỏ (0,036) nên $R_k$ không xác định ổn định ($-$0,15, CI từ $-$1,48 đến 1,24). Kiểm tra ngược chiều, tức đổi màu Kvasir-test sang màu từng bộ đích, chỉ làm Dice giảm 0,008–0,016. Trong hồi quy đa biến trên 1188 ảnh đích với sai số chuẩn theo 55 cụm, khoảng cách màu Mahalanobis không dự báo Dice ($\beta_1=-0{,}022$ [$-$0,053; 0,009], $p=0{,}17$), còn log diện tích polyp thì có ($\beta_2=0{,}066$ [0,003; 0,129], $p=0{,}040$). Kết quả tương tự với P5. Mô hình hồi quy có hiệu ứng cố định theo bộ dữ liệu, nên hai hệ số này chỉ đo liên hệ \emph{trong} từng bộ; chúng không cho biết khác biệt màu \emph{giữa} các bộ có giải thích khoảng cách hay không. Câu hỏi đó chỉ được trả lời bằng thí nghiệm phản thực tế $R_k$ ở trên.
+
+\paragraph{Độ nhạy theo cách dựng cụm.} Với $\tau_\text{sens}=11$, hiệu P5$-$P3 gộp là 0,001 [$-$0,009; 0,013]. Với cụm chỉ dùng băm (327 và 151 cụm), CI của ColonDB hẹp lại còn [$-$0,007; 0,029]. Không kết luận nào đổi.
+
+\subsubsection{Báo động giả trên khung không có polyp}\label{sec:negatives}
+Cả bốn bộ dữ liệu chính chỉ chứa ảnh có polyp, nên Dice không cho biết mô hình phản ứng thế nào với khung bình thường. Ba mô hình thử nghiệm được đánh giá thêm trên 450 khung đại tràng không có polyp của HyperKvasir~\cite{hyperkvasir} (150 ảnh mỗi lớp: niêm mạc sạch \code{bbps-2-3}, manh tràng \code{cecum}, trực tràng nhìn ngược \code{retroflex-rectum}; \cref{sec:extdata}). Một khung được tính là báo động giả khi diện tích dự đoán vượt 0,1\% ảnh. Đây là phân tích khám phá thuộc RQ5; các so sánh dưới đây không được hiệu chỉnh bội.
+
+\begin{table}[ht]
+\centering\small
+\caption[Báo động giả của thí nghiệm thử trên 450 khung âm tính]{Tỉ lệ khung âm tính bị báo động giả (ngưỡng 0,5). CI 95\% bootstrap theo cụm ($m=428$ cụm) và theo ảnh. Ba cột lớp là tỉ lệ theo từng lớp khung (150 ảnh). Cột cuối là diện tích vùng dự đoán trung vị trên các khung báo động giả, tính theo \% diện tích ảnh.}\label{tab:negatives}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Mô hình & Báo động giả [CI theo cụm] & CI theo ảnh & bbps-2-3 & cecum & retroflex & Vùng dự đoán trung vị\\
+\midrule
+P2 ngẫu nhiên & 0,931 [0,906; 0,954] & [0,907; 0,953] & 0,893 & 0,940 & 0,960 & 7,0\%\\
+P3 ImageNet & 0,633 [0,587; 0,679] & [0,589; 0,678] & 0,507 & 0,693 & 0,700 & 1,8\%\\
+P5 + trao đổi Lab & 0,682 [0,634; 0,729] & [0,638; 0,724] & 0,453 & 0,787 & 0,807 & 2,3\%\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption[Đánh đổi giữa báo động giả và Dice khi nâng ngưỡng nhị phân]{Đánh đổi khi nâng ngưỡng nhị phân: tỉ lệ báo động giả trên 450 khung âm tính và mDice trên Kvasir-test. Mô tả, không dùng để chọn ngưỡng.}\label{tab:tradeoff}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Ngưỡng nhị phân & P3: báo động giả & P3: mDice & P5: báo động giả & P5: mDice\\
+\midrule
+0,5 & 63,3\% & 0,850 & 68,2\% & 0,861\\
+0,7 & 57,3\% & 0,850 & 60,7\% & 0,863\\
+0,8 & 54,2\% & 0,847 & 58,0\% & 0,861\\
+0,9 & 48,9\% & 0,838 & 51,3\% & 0,854\\
+0,95 & 43,3\% & 0,825 & 47,6\% & 0,844\\
+0,98 & 37,1\% & 0,803 & 42,0\% & 0,826\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig10_negatives.png}
+\caption[Báo động giả của thí nghiệm thử]{(a) Tỉ lệ báo động giả theo lớp khung. (b) Đánh đổi giữa báo động giả và mDice khi nâng ngưỡng. Hàng dưới: ba khung báo động giả (mỗi lớp một khung, chọn ngẫu nhiên với seed cố định) và một khung đúng. Viền đỏ là vùng P3 dự đoán.}\label{fig:negatives}
+\end{figure}
+
+\FloatBarrier
+\paragraph{Nhận xét.}
+\begin{enumerate}
+\item \textbf{Mô hình tốt nhất vẫn báo động giả trên 63\% khung không có polyp} (P3: 0,633 [0,587; 0,679]), dù Dice trong miền đạt 0,85. Nguyên nhân dễ hiểu: cả 800 ảnh huấn luyện đều chứa ít nhất một polyp, nên mô hình chưa bao giờ phải học trả về mặt nạ rỗng. Tiền huấn luyện giảm báo động giả từ 93\% xuống 63\% ($-$29,8 điểm phần trăm [$-$34,9; $-$24,4], $p<0{,}001$) nhưng không loại bỏ được.
+\item \textbf{Báo động giả thường là vùng nhỏ.} Vùng dự đoán trung vị trên khung báo động giả chỉ chiếm 1,8\% diện tích ảnh (P3), so với 11,4\% của polyp thật trung vị trong Kvasir-SEG. Một bộ lọc diện tích tối thiểu có thể giảm báo động giả, nhưng cũng sẽ làm mất polyp nhỏ vốn đã bị bỏ sót nhiều; hướng này chưa được thử.
+\item \textbf{Trao đổi màu Lab làm báo động giả tăng chút ít}: P5 cao hơn P3 4,9 điểm phần trăm [0,9; 9,0], $p=0,024$ (chưa hiệu chỉnh). Hiệu này không đồng nhất giữa các lớp: P5 ít báo động giả hơn ở niêm mạc sạch (0,453 so với 0,507) nhưng nhiều hơn ở manh tràng và trực tràng nhìn ngược. Chúng tôi chưa có lời giải thích đã kiểm chứng.
+\item \textbf{Nâng ngưỡng nhị phân không đủ để sửa} (\cref{tab:tradeoff}). Ở ngưỡng 0,98, P3 vẫn báo động giả 37\% khung và mDice giảm từ 0,850 xuống 0,803. Độ tin cậy tối đa của mô hình có phân biệt được khung có polyp với khung không có polyp (AUC 0,970 với P3), nhưng phép so sánh này gộp hai loại cảnh khác nhau (khung có polyp của Kvasir-SEG và khung mốc giải phẫu của HyperKvasir) nên một phần AUC có thể do loại cảnh chứ không do polyp. Chúng tôi chưa dùng nó để đặt ngưỡng.
+\item \textbf{Khoảng tin cậy theo cụm gần như trùng khoảng theo ảnh} (ví dụ P3: [0,587; 0,679] so với [0,589; 0,678]), vì 450 khung chỉ gộp thành 428 cụm. Điều này nhất quán với lý thuyết ở \cref{sec:neff}.
+\end{enumerate}
+\textbf{Giới hạn.} HyperKvasir và Kvasir-SEG cùng đến từ hệ thống Vestre Viken (Na Uy) theo mô tả gốc, nên đây là báo động giả \emph{trong miền}; trên dữ liệu từ trung tâm khác, con số có thể cao hơn. Ba lớp khung đã chọn là khung thường gặp trong nội soi, không đại diện cho mọi khung không có polyp (khói, dụng cụ, ruột bẩn).
+
+\subsubsection{Huấn luyện có khung không polyp, và một lối tắt}\label{sec:negtrain}
+Nếu báo động giả đến từ việc mô hình chưa bao giờ thấy ảnh không có polyp, thì thêm khung không polyp vào huấn luyện phải làm giảm nó. Cấu hình P3N giống hệt P3 nhưng tập huấn luyện có thêm 300 khung không polyp của HyperKvasir với mặt nạ rỗng. 450 khung được chia theo cụm thành 300 khung huấn luyện và 150 khung giữ riêng (50 mỗi lớp, không cụm nào nằm ở cả hai phần). Đây là phân tích khám phá, một seed.
+
+\begin{table}[ht]
+\centering\small
+\caption[Huấn luyện có khung không polyp: P3N so với P3]{P3N so với P3. Báo động giả đo trên 150 khung giữ riêng, CI 95\% bootstrap theo cụm. “Che ô xanh”: vùng màu xanh ở góc ảnh HyperKvasir được tô đen. “Bỏ sót hoàn toàn”: tỉ lệ ảnh có polyp mà dự đoán rỗng, lần lượt ở ClinicDB, ColonDB, ETIS. Cột cuối: mDice trên Kvasir-test khi dán một ô xanh vào góc ảnh, trong ngoặc là tỉ lệ dự đoán rỗng. Với P3NM, mọi ảnh (huấn luyện và đánh giá) đều được đổi các điểm ảnh xanh của ô thiết bị thành đen; cột “che ô xanh” là điều kiện gốc của nó. Cột cuối không áp dụng cho P3NM vì ô xanh dán vào sẽ bị đổi thành đen.}\label{tab:negtrain}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Báo động giả, 150 khung giữ riêng} & \multicolumn{4}{c}{mDice} & Bỏ sót hoàn toàn & Kvasir-test\\
+Cấu hình & ảnh gốc & che ô xanh & Kvasir-test & ClinicDB & ColonDB & ETIS & ngoài miền & dán ô xanh\\
+\midrule
+P3 & 64,7\% [56,8; 72,2] & 64,7\% & 0,850 & 0,814 & 0,673 & 0,584 & 1,0\% / 5,0\% / 6,1\% & 0,847 (1\%)\\
+P3N (thêm khung không polyp) & 0,0\% [0,0; 0,0] & 26,7\% & 0,853 & 0,799 & 0,665 & 0,537 & 3,8\% / 12,9\% / 17,9\% & 0,769 (9\%)\\
+P3NM (đổi ô xanh thành đen, mọi ảnh) & 15,3\% [9,8; 21,2] & 9,3\% [4,8; 14,3] & 0,854 & 0,798 & 0,630 & 0,530 & 3,8\% / 18,7\% / 21,9\% & —\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Nhận xét.}
+\begin{enumerate}
+\item \textbf{Báo động giả giảm mạnh}: từ 64,7\% xuống 0,0\% trên khung giữ riêng, trong khi Dice trên Kvasir-test không đổi (0,003 [$-$0,016; 0,022]).
+\item \textbf{Một phần mức giảm đó là lối tắt.} 78\% khung không polyp của HyperKvasir có một ô màu xanh ở góc, còn ảnh Kvasir-SEG có ô đen. Khi ô xanh bị tô đen, báo động giả của P3N tăng lên 26,7\% (của P3 giữ nguyên 64,7\%). Chiều ngược lại cũng đúng: dán một ô xanh lên ảnh có polyp làm Dice của P3N giảm từ 0,853 xuống 0,769 và tỉ lệ dự đoán rỗng tăng từ 1\% lên 9\%, trong khi P3 không đổi (0,850 và 0,847). Mô hình đã học một phần quy tắc “có ô xanh thì không có polyp”. Mức giảm không phụ thuộc lối tắt là từ 64,7\% xuống 26,7\%.
+\item \textbf{Cái giá là bỏ sót ngoài miền.} Tỉ lệ ảnh có polyp bị bỏ sót hoàn toàn tăng ở cả ba bộ ngoài (bảng~\ref{tab:negtrain}); Dice giảm 0,015 ở ClinicDB ($p=0,034$, wild bootstrap) và 0,047 ở ETIS (CI CR2 [$-$0,095; 0,001]).
+\end{enumerate}
+\paragraph{Loại bỏ lối tắt (P3NM).} Để tách mức giảm thật khỏi lối tắt, P3NM được huấn luyện lại như P3N nhưng mọi ảnh, cả lúc huấn luyện lẫn lúc đánh giá, đều được đổi các điểm ảnh xanh của ô thiết bị thành đen. Sau bước này ô của HyperKvasir trông như ô đen sẵn có của Kvasir-SEG. Phép đổi màu không chạm vào điểm ảnh polyp nào ở cả bốn tập có polyp; phương án che một hình chữ nhật cố định ở góc bị loại vì nó che mất trung bình 11,7\% diện tích polyp ở Kvasir-test. Kết quả trên 150 khung giữ riêng: báo động giả của P3NM là 9,3\% [4,8; 14,3], so với 64,7\% của P3 và 26,0\% của P3N trong cùng điều kiện. Mức giảm vì vậy phần lớn là thật. Nhưng cái giá ngoài miền không mất đi mà còn rõ hơn: tỉ lệ bỏ sót hoàn toàn là 18,7\% ở ColonDB và 21,9\% ở ETIS (P3: 5,0\% và 6,1\%); Dice giảm 0,043 ở ColonDB (CR2 [$-$0,088; 0,001], $\nu=3,7$, $p_\text{w}=0,023$) và 0,054 ở ETIS (CR2 [$-$0,100; $-$0,008], $p_\text{w}=0,034$), trong khi Kvasir-test không đổi (0,004). Đánh đổi giữa báo động giả và độ nhạy ngoài miền vì vậy là có thật, không phải sản phẩm của lối tắt. Một giải thích khả dĩ, chưa kiểm chứng: khung không polyp đến từ cùng hệ thống với dữ liệu nguồn, nên mô hình học thêm cách gạt bỏ những vùng trông khác niêm mạc nguồn, và polyp ở bệnh viện khác rơi vào nhóm đó. Đây là kết quả khám phá, một seed.
+
+Hai hệ quả. Thứ nhất, khung không polyp trong huấn luyện là cần thiết nhưng phải đến từ cùng điều kiện ghi hình với khung có polyp, hoặc dấu vết thiết bị phải được đồng nhất trước; nếu không, dấu vết đó trở thành tín hiệu nhãn. Đây là một dạng rò rỉ khác với rò rỉ theo chuỗi, và nó làm cho con số 0\% trông tốt hơn thực tế. Thứ hai, giảm báo động giả và giữ độ nhạy ngoài miền là hai mục tiêu phải được đo cùng nhau.
+
+\FloatBarrier
+\subsubsection{Năm so sánh khai báo trước ở quy mô thu nhỏ}\label{sec:reduced}
+Để trả lời đủ RQ2 và RQ3 trước khi có GPU, toàn bộ thiết kế E1–E8 được chạy lại ở quy mô thu nhỏ với cùng cấu hình như các mục trên: ảnh 160 px, 12 epoch, một seed, tốc độ học $2\times10^{-4}$. Mỗi cấu hình P$k$ tương ứng với E$k$. Hai khác biệt về kiến trúc: các cấu hình Transformer dùng MiT-B0 thay MiT-B2, và các cấu hình CNN dùng RegNetX-800MF~\cite{regnet} thay ResNet-34/50, vì chỉ trọng số ImageNet của RegNetX tải được trong môi trường chạy. Năm so sánh, hiệu chỉnh Holm và suy luận theo cụm giữ nguyên như đã khai báo (\cref{sec:stats}). Mã: \code{src/analysis/reduced\_scale.py}.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption[Tám cấu hình ở quy mô thu nhỏ: mDice, khoảng cách liên miền và báo động giả]{Tám cấu hình ở quy mô thu nhỏ: mDice từng tập, khoảng cách liên miền trên tập gộp (Dice Kvasir-test trừ Dice gộp ngoài) và tỉ lệ báo động giả trên 450 khung âm tính. CI 95\% theo cụm có trong \code{reports/reduced\_scale/means.csv}.}\label{tab:reducedmeans}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llllccccccc@{}}
+\toprule
+Cấu hình & Mô hình & Tăng cường & Tham số (M) & Kvasir-test & ClinicDB & ColonDB & ETIS & Gộp ngoài & Gap gộp & Báo động giả\\
+\midrule
+P1 (E1) & U-Net, RegNetX-800MF & không & 10,2 & 0,860 & 0,782 & 0,660 & 0,478 & 0,693 & 0,167 & 36,9\%\\
+P2 (E2) & FPN, MiT-B0 & không & 5,1 & 0,556 & 0,456 & 0,279 & 0,293 & 0,372 & 0,183 & 93,1\%\\
+P3 (E3) & FPN, MiT-B0 & không & 5,1 & 0,850 & 0,814 & 0,673 & 0,584 & 0,731 & 0,119 & 63,3\%\\
+P4 (E4) & FPN, MiT-B0 & rung màu & 5,1 & 0,859 & 0,812 & 0,687 & 0,614 & 0,739 & 0,120 & 72,2\%\\
+P5 (E5) & FPN, MiT-B0 & trao đổi Lab & 5,1 & 0,861 & 0,812 & 0,684 & 0,578 & 0,732 & 0,129 & 68,2\%\\
+P6 (E6) & FPN, MiT-B0 & FDA & 5,1 & 0,857 & 0,793 & 0,662 & 0,553 & 0,712 & 0,145 & 65,3\%\\
+P7 (E7) & FPN, MiT-B0 & RandConv & 5,1 & 0,849 & 0,803 & 0,697 & 0,555 & 0,728 & 0,121 & 88,7\%\\
+P8 (E8) & DeepLabV3+, RegNetX-800MF & không & 7,9 & 0,843 & 0,781 & 0,632 & 0,454 & 0,679 & 0,164 & 38,2\%\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption[Năm so sánh khai báo trước ở quy mô thu nhỏ]{Năm so sánh khai báo trước ở quy mô thu nhỏ. Dòng 1: hiệu mDice ghép cặp [CI 95\% bootstrap theo cụm]. Dòng 2: CI 95\% từ sai số chuẩn CR2 với phân phối $t$ và bậc tự do Satterthwaite (Bell–McCaffrey) $\nu$. Dòng 3: $p_\text{H}$ là $p$ hoán dấu theo cụm sau Holm cho năm so sánh trong mỗi cột; $p_\text{w}$ là $p$ của wild cluster bootstrap (Rademacher, liệt kê đủ khi $m\le13$). In đậm: cả $p_\text{H}$ và $p_\text{w}$ dưới 0,05. Với tập ít cụm (ColonDB, ETIS), dòng 2 và $p_\text{w}$ là kết quả chính, vì bootstrap phân vị bác bỏ sai quá mức khi ít cụm (\cref{sec:limits}).}\label{tab:reduced}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lp{3.0cm}p{3.0cm}p{3.0cm}p{3.0cm}p{3.0cm}@{}}
+\toprule
+So sánh & Kvasir-test ($m$=100) & ClinicDB ($m$=29) & ColonDB ($m$=9) & ETIS ($m$=17) & Gộp ngoài ($m$=55)\\
+\midrule
+C1: P3$-$P1 (H1) & $-$0,010 [$-$0,030; 0,009]\newline CR2 [$-$0,029; 0,010], $\nu$=99,0\newline $p_\text{H}$ 0,997; $p_\text{w}$ 0,343 & \textbf{0,032 [0,014; 0,054]\newline CR2 [0,010; 0,054], $\nu$=19,1\newline $p_\text{H}$ 0,009; $p_\text{w}$ 0,003} & 0,013 [$-$0,012; 0,047]\newline CR2 [$-$0,035; 0,062], $\nu$=3,7\newline $p_\text{H}$ 1,000; $p_\text{w}$ 0,590 & \textbf{0,106 [0,048; 0,169]\newline CR2 [0,037; 0,175], $\nu$=10,8\newline $p_\text{H}$ 0,006; $p_\text{w}$ 0,002} & \textbf{0,038 [0,021; 0,058]\newline CR2 [0,017; 0,059], $\nu$=25,8\newline $p_\text{H}$ $<$0,001; $p_\text{w}$ $<$0,001}\\\addlinespace
+C2: P3$-$P8 (H1) & 0,007 [$-$0,010; 0,025]\newline CR2 [$-$0,011; 0,025], $\nu$=99,0\newline $p_\text{H}$ 0,997; $p_\text{w}$ 0,455 & \textbf{0,033 [0,017; 0,049]\newline CR2 [0,016; 0,050], $\nu$=19,1\newline $p_\text{H}$ 0,003; $p_\text{w}$ $<$0,001} & 0,041 [0,006; 0,079]\newline CR2 [$-$0,017; 0,099], $\nu$=3,7\newline $p_\text{H}$ 0,391; $p_\text{w}$ 0,133 & \textbf{0,130 [0,083; 0,176]\newline CR2 [0,076; 0,184], $\nu$=10,8\newline $p_\text{H}$ $<$0,001; $p_\text{w}$ $<$0,001} & \textbf{0,052 [0,036; 0,069]\newline CR2 [0,032; 0,071], $\nu$=25,8\newline $p_\text{H}$ $<$0,001; $p_\text{w}$ $<$0,001}\\\addlinespace
+C3: P3$-$P2 (H2) & \textbf{0,294 [0,242; 0,348]\newline CR2 [0,241; 0,347], $\nu$=99,0\newline $p_\text{H}$ $<$0,001; $p_\text{w}$ $<$0,001} & \textbf{0,358 [0,307; 0,412]\newline CR2 [0,302; 0,414], $\nu$=19,1\newline $p_\text{H}$ $<$0,001; $p_\text{w}$ $<$0,001} & 0,394 [0,206; 0,490]\newline CR2 [0,203; 0,585], $\nu$=3,7\newline $p_\text{H}$ 0,117; $p_\text{w}$ 0,020 & \textbf{0,291 [0,228; 0,346]\newline CR2 [0,224; 0,358], $\nu$=10,8\newline $p_\text{H}$ $<$0,001; $p_\text{w}$ $<$0,001} & \textbf{0,358 [0,305; 0,406]\newline CR2 [0,303; 0,414], $\nu$=25,8\newline $p_\text{H}$ $<$0,001; $p_\text{w}$ $<$0,001}\\\addlinespace
+C4: P5$-$P3 (H3b) & 0,011 [$-$0,003; 0,029]\newline CR2 [$-$0,005; 0,028], $\nu$=99,0\newline $p_\text{H}$ 0,739; $p_\text{w}$ 0,184 & $-$0,002 [$-$0,009; 0,004]\newline CR2 [$-$0,009; 0,005], $\nu$=19,1\newline $p_\text{H}$ 1,000; $p_\text{w}$ 0,540 & 0,011 [$-$0,015; 0,068]\newline CR2 [$-$0,041; 0,062], $\nu$=3,7\newline $p_\text{H}$ 1,000; $p_\text{w}$ 0,559 & $-$0,006 [$-$0,037; 0,026]\newline CR2 [$-$0,043; 0,032], $\nu$=10,8\newline $p_\text{H}$ 0,744; $p_\text{w}$ 0,736 & 0,001 [$-$0,009; 0,014]\newline CR2 [$-$0,011; 0,014], $\nu$=25,8\newline $p_\text{H}$ 0,821; $p_\text{w}$ 0,830\\\addlinespace
+C5: P5$-$P4 (H3b) & 0,002 [$-$0,012; 0,017]\newline CR2 [$-$0,012; 0,017], $\nu$=99,0\newline $p_\text{H}$ 0,997; $p_\text{w}$ 0,741 & 0,000 [$-$0,011; 0,010]\newline CR2 [$-$0,011; 0,011], $\nu$=19,1\newline $p_\text{H}$ 1,000; $p_\text{w}$ 0,969 & $-$0,004 [$-$0,032; 0,041]\newline CR2 [$-$0,058; 0,050], $\nu$=3,7\newline $p_\text{H}$ 1,000; $p_\text{w}$ 0,938 & $-$0,035 [$-$0,078; 0,006]\newline CR2 [$-$0,083; 0,012], $\nu$=10,8\newline $p_\text{H}$ 0,262; $p_\text{w}$ 0,139 & $-$0,007 [$-$0,020; 0,006]\newline CR2 [$-$0,022; 0,008], $\nu$=25,8\newline $p_\text{H}$ 0,731; $p_\text{w}$ 0,368\\\addlinespace
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\FloatBarrier
+\paragraph{Trạng thái các giả thuyết ở quy mô thu nhỏ.}
+\begin{itemize}
+\item \textbf{H1 (Transformer tổng quát hóa tốt hơn CNN): được ủng hộ.} Trong miền, hai kiến trúc ngang nhau (C1: $-$0,010; C2: 0,007, CI chứa 0). Ngoài miền, FPN/MiT-B0 hơn U-Net 0,038 [0,021; 0,058] và hơn DeepLabV3+ 0,052 [0,036; 0,069] trên tập gộp, cả hai $p_\text{H}<0{,}001$. Chênh lệch lớn nhất ở ETIS (0,106 và 0,130). Đây đúng là dạng mà H1 dự đoán: kiến trúc không khác về năng lực khớp, chỉ khác về tổng quát hóa.
+\item \textbf{H2 (tiền huấn luyện): được ủng hộ}, với hiệu ngoài miền (0,358) lớn hơn trong miền (0,294).
+\item \textbf{H3b (trao đổi màu Lab): không được ủng hộ.} C4 trên tập gộp là 0,001 [$-$0,009; 0,014] và C5 là $-$0,007 [$-$0,020; 0,006]. Ở ETIS, rung màu thông thường còn nhỉnh hơn trao đổi Lab (C5: $-$0,035). Hai phép đổi kết cấu (P6, P7) cũng không hơn P3 trên tập gộp.
+\item \textbf{H3a (màu giải thích khoảng cách): không được ủng hộ} (\cref{sec:pilotext}): $R_k\le0{,}08$, và khoảng cách màu không dự báo Dice.
+\end{itemize}
+
+\paragraph{Đánh đổi giữa tổng quát hóa và báo động giả.} Hai cấu hình CNN tổng quát hóa kém hơn về Dice nhưng báo động giả ít hơn nhiều: 36,9\% và 38,2\% khung âm tính, so với 63,3\% của P3. Mọi phép tăng cường đều làm báo động giả tăng so với P3, rõ nhất là RandConv (88,7\%). Vì vậy không cấu hình nào tốt nhất trên mọi tiêu chí. Mô hình được chọn chỉ theo Dice sẽ là mô hình báo động giả nhiều.
+
+\paragraph{Đối chiếu suy luận theo ảnh.} Ở ETIS, C5 có CI theo cụm [$-$0,078; 0,006] chứa 0, trong khi CI theo ảnh [$-$0,061; $-$0,010] không chứa 0: suy luận theo ảnh sẽ kết luận sai rằng rung màu tốt hơn có ý nghĩa thống kê. Ở ColonDB, C3 có $p_\text{H}=0,117$ khi suy luận theo 9 cụm, dù hiệu rất lớn; với chỉ 9 cụm, năng lực kiểm định thấp đúng như dự báo ở \cref{sec:neff}.
+
+\paragraph{Không khác biệt có ý nghĩa chưa phải là tương đương.} Một kiểm định không bác bỏ được $H_0$ không chứng minh hai cấu hình như nhau. Vì vậy C4 và C5 được kiểm thêm bằng hai kiểm định một phía (TOST)~\cite{schuirmann}. Trên tập gộp, khoảng tin cậy 90\% của C4 là [$-$0,008; 0,011], nên biên tương đương nhỏ nhất được dữ liệu hỗ trợ là 0,012; với C5 là [$-$0,018; 0,004] và 0,019. Ở biên $\pm0{,}02$ Dice, cả hai đạt tương đương trên tập gộp ($p=0,001$ và $p=0,036$). Theo từng bộ, chỉ ClinicDB đạt; ColonDB chỉ hỗ trợ biên 0,054. Biên chính $\delta=0{,}02$ Dice có căn cứ ngoài: theo khảo sát 221 bài phân đoạn tại MICCAI 2023, độ rộng trung vị của khoảng tin cậy là khoảng 0,03 Dice, gấp ba lần chênh lệch trung vị giữa hai phương pháp đứng đầu~\cite{christo}. Một biên 0,02 vì vậy nhỏ hơn độ bất định thường gặp khi so sánh phương pháp, nhưng lớn hơn chênh lệch thường được dùng để xếp hạng. Biên này được nêu sau khi đã thấy số liệu, nên không phải biên khai báo trước; $\delta_{\min}$ được báo cáo để người đọc áp biên của riêng họ.
+
+\paragraph{Suy luận khi ít cụm.} Với 9 cụm ở ColonDB, bootstrap phân vị quá lạc quan (\cref{sec:limits}). Dùng sai số chuẩn CR2 với phân phối $t(m-1)$ và wild cluster bootstrap, C3 ở ColonDB có khoảng tin cậy [0,240; 0,548] và $p=0,020$; các so sánh còn lại ở ColonDB không đạt $p<0{,}05$. Hiệu nhỏ nhất phát hiện được ở năng lực 80\% tại ColonDB là 0,04–0,20 Dice, nên bộ này không đủ năng lực để phân biệt các cấu hình có tiền huấn luyện.
+
+\textbf{Giới hạn.} Một seed, mô hình nhỏ, ảnh 160 px. Các kết luận trên là kết quả thật nhưng cần được thiết kế chính trên GPU kiểm định lại.
+
+\subsubsection{Nhận xét tổng hợp về mô hình}\label{sec:modelreview}
+\begin{enumerate}
+\item \textbf{Không có mô hình tốt nhất trên mọi tiêu chí.} Theo Dice ngoài miền, FPN/MiT-B0 có tiền huấn luyện dẫn đầu (gộp 0,73), hơn hai CNN 0,04–0,05. Theo báo động giả, hai CNN tốt hơn hẳn (37–38\% so với 63\%). Trong miền, mọi cấu hình có tiền huấn luyện đều đạt 0,84–0,86 nên Kvasir-test không phân biệt được chúng.
+\item \textbf{Tiền huấn luyện là yếu tố lớn nhất}, lớn hơn 25 lần hiệu của phép tăng cường tốt nhất đã thử trong miền (0,294 so với 0,011 Dice), và giúp nhiều hơn ở polyp không cuống.
+\item \textbf{Mô hình có tiền huấn luyện gần như đã bất biến với màu toàn cục.} Dịch $\pm20$ đơn vị ở $a^*$, $b^*$ hay đổi tương phản làm P3 giảm không quá 0,005 Dice; chỉ làm tối mạnh ($L^*-20$) gây giảm 0,020. Trao đổi Lab cải thiện thêm ở điều kiện tối và nén mạnh, nhưng hiệu không còn ý nghĩa sau hiệu chỉnh bội. Dự báo ghi trước rằng $R_k$ và hiệu trao đổi Lab sẽ nhỏ \textbf{đã được xác nhận trên dữ liệu ngoài miền thật}: P5$-$P3 gộp bằng 0,001 [$-$0,009; 0,014], và $R_k\le0{,}08$ (\cref{sec:pilotext}).
+\item \textbf{Điểm yếu thật là chất lượng ảnh và kết cấu.} Nén JPEG mạnh làm P3 giảm 0,087 và làm mờ giảm 0,039. Ngược lại, mô hình khởi tạo ngẫu nhiên gần như không nhạy với làm mờ, cho thấy nó dựa vào tín hiệu thô như màu và độ sáng, còn mô hình có tiền huấn luyện dựa vào kết cấu chi tiết. Điều này phù hợp với giả thuyết thiên kiến kết cấu~\cite{geirhos} và cho thấy E6, E7 (đổi tần số và kết cấu) đáng được kỳ vọng hơn E5 trên tập ngoài. Kết quả quy mô thu nhỏ \emph{không} xác nhận kỳ vọng này: P6 và P7 không hơn P3 trên tập gộp ngoài (\cref{sec:reduced}).
+\item \textbf{Polyp nhỏ và không cuống là lỗ hổng chính}: 0/3 polyp nhỏ được phát hiện; ảnh lỗi có polyp nhỏ hơn rõ. Cần độ phân giải 352 px của thiết kế chính và báo cáo độ nhạy theo kích thước.
+
+\item \textbf{Khoảng cách liên miền khác nhau nhiều giữa các bộ}: nhỏ ở ClinicDB (0,036, CI chứa 0), lớn ở ColonDB (0,177) và ETIS (0,266). ETIS có nhiều polyp nhỏ, phù hợp với việc kích thước, chứ không phải màu, dự báo Dice.
+\item \textbf{Tiền huấn luyện giúp nhiều hơn khi ra ngoài miền}: 0,358 trên tập gộp so với 0,294 trong miền, cùng hướng với H2.
+\item \textbf{Vấn đề lâm sàng lớn nhất là báo động giả}, không phải Dice: mô hình tốt nhất báo nhầm polyp trên 63\% khung không có polyp (\cref{sec:negatives}). Mức Dice 0,85 cho thấy mô hình khoanh vùng tốt \emph{khi đã có polyp}, nhưng chưa nói gì về việc nó có biết khi nào không có polyp. Thêm khung không polyp vào huấn luyện làm báo động giả giảm mạnh, và mức giảm vẫn còn khi loại lối tắt theo dấu vết thiết bị (9\%), nhưng tỉ lệ bỏ sót hoàn toàn ngoài miền tăng lên 19--22\% (\cref{sec:negtrain}). Đánh giá cần báo cáo báo động giả và độ nhạy cùng nhau.
+\end{enumerate}
+Mọi nhận xét trên dựa trên một seed, cấu hình thu nhỏ (MiT-B0, 160 px) và cụm video tái dựng. Chúng là kết quả thật nhưng ở quy mô thử; thiết kế chính trên GPU sẽ kiểm định lại.
+
+\subsection{RQ1: mức thổi phồng do rò rỉ theo chuỗi (E9)}\label{sec:e9}
+E9 chạy ở cùng quy mô thu nhỏ (FPN/MiT-B0 có tiền huấn luyện, 160 px, 12 epoch), huấn luyện và kiểm tra ngay trên CVC-ClinicDB. Theo thứ tự cắt giảm đã khai báo trước, kiểm định chéo rút từ 5 xuống 3 phần. Chia theo chuỗi dùng 29 chuỗi tái dựng; mỗi phần có 9–10 chuỗi. Chia theo khung cắt cả 29/29 chuỗi ra nhiều phần. Mỗi khung nhận đúng một dự đoán ngoài phần trong mỗi sơ đồ, nên hai sơ đồ được so ghép cặp trên cùng 612 khung.
+
+\begin{table}[ht]
+\centering\small
+\caption[E9: mDice ngoài phần khi chia CVC-ClinicDB theo khung và theo chuỗi]{E9: mDice ngoài phần theo từng phần và trên toàn bộ 612 khung. Nguồn: \code{reports/e9\_leakage\_summary.json}.}\label{tab:e9}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Sơ đồ chia & Phần 1 & Phần 2 & Phần 3 & Toàn bộ\\
+\midrule
+Theo khung (KFold) & 0,870 & 0,881 & 0,868 & 0,873\\
+Theo chuỗi (GroupKFold) & 0,844 & 0,837 & 0,788 & 0,823\\
+\midrule
+\multicolumn{5}{@{}l}{Mức thổi phồng (theo khung $-$ theo chuỗi): 0,050 [0,031; 0,070], CI bootstrap theo 29 chuỗi; $p<0{,}001$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Nhận xét.} Chia theo khung cho Dice cao hơn ở 28/29 chuỗi; hiệu trung vị theo chuỗi là 0,032, lớn nhất 0,149. Mức thổi phồng 0,050 lớn gấp 2,5–5 lần các chênh lệch 1–2 điểm Dice thường dùng để xếp hạng phương pháp trong văn liệu. Mức thổi phồng không tăng theo độ giống điểm ảnh với khung huấn luyện gần nhất (độ dốc 0,0005 [$-$0,0018; 0,0027] Dice mỗi đơn vị khoảng cách băm): khi chia theo khung, chỉ 6,0\% khung có một khung huấn luyện gần trùng, nhưng thổi phồng có ở mọi nhóm. Rò rỉ vì vậy đi qua việc cùng chuỗi, không qua ảnh gần trùng; loại ảnh trùng bằng băm rồi chia ngẫu nhiên là không đủ. Một so sánh đáng chú ý: mô hình huấn luyện ngay trên ClinicDB và chia đúng theo chuỗi chỉ đạt 0,823, gần bằng mô hình huấn luyện trên Kvasir-SEG rồi kiểm tra trên ClinicDB (0,814). Như vậy, ở ClinicDB, lợi thế thật của việc huấn luyện trong miền nhỏ hơn nhiều mức thổi phồng do rò rỉ. So sánh này có giới hạn: hai tập huấn luyện khác cỡ (khoảng 408 so với 800 ảnh), và các chuỗi là chuỗi tái dựng.
+
+\subsection{Biểu diễn và mức tách miền}\label{sec:features}
+Đặc trưng nút cổ chai của bộ mã hóa (gộp trung bình toàn cục) được trích trên Kvasir-test và ba bộ ngoài. Một bộ phân loại tuyến tính học đoán ảnh thuộc bộ dữ liệu nào, kiểm định chéo theo nhóm cụm để khung cùng video không nằm ở cả hai phía. Độ chính xác cân bằng càng gần mức ngẫu nhiên 0,25 thì biểu diễn càng ít mang dấu vết miền.
+
+\begin{table}[ht]
+\centering\small
+\caption[Mức tách miền của biểu diễn và chi phí tính toán]{Độ chính xác cân bằng của bộ phân loại miền tuyến tính (4 lớp), tốc độ suy luận trên một luồng CPU ở 160 px và thời gian huấn luyện CPU. Nguồn: \code{reports/feature\_domain/summary.json}.}\label{tab:features}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Mô hình & Chiều đặc trưng & Phân loại miền & Ảnh/giây (CPU) & Huấn luyện (phút)\\
+\midrule
+P2 (MiT-B0, ngẫu nhiên) & 256 & 0,94 & 28,9 & 14\\
+P1 (U-Net, RegNetX) & 672 & 0,93 & 23,3 & 22\\
+P3 (MiT-B0, ImageNet) & 256 & 0,80 & 29,7 & 14\\
+P5 (MiT-B0, + trao đổi Lab) & 256 & 0,79 & 25,1 & 15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig11_tsne.png}
+\caption[t-SNE đặc trưng bộ mã hóa theo bộ dữ liệu]{t-SNE của đặc trưng nút cổ chai, tô màu theo bộ dữ liệu. Ở P3, các bộ chồng lấn nhiều hơn so với P2 và P1.}\label{fig:tsne}
+\end{figure}
+
+\paragraph{Nhận xét.} Biểu diễn của Transformer có tiền huấn luyện ít mang dấu vết miền hơn: độ chính xác phân loại miền 0,80, so với 0,93 ở CNN và 0,94 ở mô hình khởi tạo ngẫu nhiên. Điều này khớp với H1 và với kết quả Dice ngoài miền (\cref{sec:reduced}). Trao đổi màu Lab chỉ giảm thêm rất ít (0,79), nhất quán với việc nó không làm thay đổi đáng kể Dice ngoài miền. Đặc trưng CNN có nhiều chiều hơn (672 so với 256), nên một phần chênh lệch có thể do số chiều.
+
+\subsection{Phân tích bổ sung}\label{sec:extra}
+\paragraph{Chỉ báo quy ước nhãn.} Với P3, hiệu Dice $-$ NSD là 0,147 trong miền và 0,142 trên tập gộp ngoài (theo bộ: 0,164 ở ClinicDB, 0,121 ở ColonDB, 0,117 ở ETIS). Hai giá trị gần bằng nhau, nên chỉ báo này \emph{không} ủng hộ giả thuyết rằng khác biệt quy ước vẽ biên giữa các trung tâm góp phần vào khoảng cách. Muốn kiểm tra trực tiếp cần vẽ lại nhãn (\cref{app:full}).
+
+\paragraph{Phân tích lỗi.} Phân loại lỗi tự động của P5 trên Kvasir-test ở \cref{sec:robust}: 79/100 ảnh đạt Dice $\ge$ 0,8, lỗi chủ yếu là phân đoạn thừa (8) và phân đoạn thiếu (7), tập trung ở polyp nhỏ. Ảnh lỗi trên các bộ ngoài được xuất bằng \code{src/analysis/error\_overlay.py} để nhóm gán nhãn nguyên nhân thủ công.
+
+\paragraph{Độ nhạy theo cách dựng cụm và theo ngưỡng.} Kết luận của C4 không đổi với $\tau_\text{sens}=11$ và với cụm chỉ dùng băm (\cref{sec:pilotext}). mDice gần như phẳng khi ngưỡng nhị phân đi từ 0,3 đến 0,7 (\cref{sec:robust}).
+
+\paragraph{Chi phí.} Toàn bộ 15 lần huấn luyện (P1–P8 và 6 phần của E9) mất 2,8 giờ trên một nhân CPU. Mỗi epoch mất 68 giây với MiT-B0, 86 giây với DeepLabV3+ và 112 giây với U-Net (RegNetX). Suy luận đạt 23–30 ảnh/giây ở 160 px trên một luồng CPU (\cref{tab:features}).

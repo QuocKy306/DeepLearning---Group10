@@ -1,0 +1,12 @@
+{
+  "median_near_random": 20.0,
+  "median_near_sequence": 22.0,
+  "frac_near_le8_random": 0.06045751633986928,
+  "frac_near_le8_sequence": 0.0,
+  "slope": 0.00048583613701476007,
+  "slope_lo": -0.0017587673320063318,
+  "slope_hi": 0.002730439606035852,
+  "slope_p": 0.6714002927771179,
+  "spearman": -0.027950424191223695,
+  "mean_same_seq_frac": 0.6647929026811804
+}

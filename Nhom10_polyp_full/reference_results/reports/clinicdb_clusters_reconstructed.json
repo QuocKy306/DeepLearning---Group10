@@ -1,0 +1,14 @@
+{
+  "main": {
+    "tau": 8,
+    "n_clusters": 29,
+    "max": 59,
+    "median": 20.0
+  },
+  "_sens": {
+    "tau": 11,
+    "n_clusters": 28,
+    "max": 108,
+    "median": 19.0
+  }
+}

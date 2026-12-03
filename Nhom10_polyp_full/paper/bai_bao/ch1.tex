@@ -1,0 +1,57 @@
+\section{Giới thiệu}\label{ch:intro}
+
+\subsection{Đặt vấn đề}
+Ung thư đại trực tràng là ung thư phổ biến thứ ba và là nguyên nhân tử vong do ung thư thứ hai trên thế giới~\cite{sung21}. Phần lớn ca bệnh tiến triển từ polyp tuyến, nên phát hiện và cắt bỏ polyp khi nội soi là biện pháp dự phòng then chốt. Tỉ lệ phát hiện u tuyến (ADR) liên quan nghịch với nguy cơ ung thư khoảng giữa hai lần nội soi: mỗi 1\% ADR tăng thêm giảm khoảng 3\% nguy cơ~\cite{corley14}. Dù vậy, tỉ lệ bỏ sót u tuyến trong các nghiên cứu nội soi song song vẫn vào khoảng một phần tư~\cite{zhao19}. Hệ thống hỗ trợ phát hiện bằng máy tính đã tăng ADR trong các thử nghiệm ngẫu nhiên~\cite{repici20,hassan21,wallace22}. Phân đoạn ở mức điểm ảnh bổ sung thông tin biên polyp, phục vụ ước lượng kích thước và định hướng cắt bỏ.
+
+Các phương pháp phân đoạn polyp hiện nay đạt mDice trên 0,90 trên Kvasir-SEG và CVC-ClinicDB~\cite{pranet,polyppvt,ssformer,fcbformer,cascade,emcad}. Tuy nhiên, hiệu năng giảm đáng kể khi kiểm tra trên dữ liệu từ trung tâm chưa thấy. Thử thách EndoCV2021 cho thấy các đội dẫn đầu vẫn sụt hiệu năng rõ trên dữ liệu đa trung tâm và dữ liệu chuỗi~\cite{ali24,polypgen}. Đây là bài toán \emph{tổng quát hóa xuyên miền}: mô hình học từ phân bố của một hoặc vài trung tâm phải hoạt động trên phân bố khác, với thiết bị, quy trình chiếu sáng và quần thể bệnh nhân khác.
+
+\subsection{Hiện trạng và điểm mù phương pháp luận}\label{sec:gaps}
+Chúng tôi cho rằng ba hạn chế phương pháp khiến khoảng cách tổng quát hóa thật chưa được đo đúng, và một hạn chế thứ tư khiến nguyên nhân của khoảng cách chưa được xác định.
+
+\paragraph{Giao thức trộn nguồn.} Giao thức phổ biến từ PraNet huấn luyện trên 900 ảnh Kvasir-SEG cộng 550 ảnh CVC-ClinicDB~\cite{pranet}. Con số trên ClinicDB khi đó là kết quả trong miền, và tập huấn luyện vốn đã gồm hai trung tâm. Giao thức này không trả lời được câu hỏi thực tế: một bệnh viện chỉ có dữ liệu của mình thì mô hình hoạt động ra sao ở nơi khác.
+
+\paragraph{Rò rỉ theo chuỗi video.} CVC-ClinicDB gồm 612 khung trích từ 29 chuỗi theo trang chính thức~\cite{clinicdb} (một mô tả khác ghi 31 chuỗi của 23 bệnh nhân~\cite{vazquez}). Các khung cùng chuỗi cho thấy cùng một polyp, nên chia ngẫu nhiên theo khung đưa cùng một polyp vào cả huấn luyện lẫn kiểm tra. Rò rỉ dữ liệu là một trong những nguyên nhân hàng đầu của kết quả không tái lập trong khoa học dùng học máy~\cite{kapoor,varoquaux}.
+
+\paragraph{Suy luận bỏ qua cấu trúc cụm và biến thiên huấn luyện.} Một khảo sát 221 bài phân đoạn tại MICCAI 2023 cho thấy hơn một nửa không đánh giá độ biến thiên, và chỉ một bài báo cáo khoảng tin cậy. Độ rộng trung vị của khoảng tin cậy 95\% tái dựng là 0,03 Dice, gấp ba lần chênh lệch trung vị giữa phương pháp hạng nhất và hạng nhì~\cite{christo}. Khi ảnh đến từ cùng video, cỡ mẫu hiệu dụng nhỏ hơn nhiều so với số ảnh~\cite{kish}. Biến thiên do seed huấn luyện có thể ngang với khác biệt giữa các phương pháp~\cite{bouthillier}.
+
+\paragraph{Nhầm lẫn giữa dịch chuyển ngoại quan và các nguồn khác.} Giả thuyết phổ biến là khác biệt màu giữa các thiết bị nội soi gây ra phần lớn khoảng cách liên miền, nên tăng cường màu sẽ giúp tổng quát hóa. Giả thuyết này hiếm khi được kiểm định trực tiếp. Các bài thường báo cáo một mức cải thiện mà không tách đóng góp của màu khỏi hiệu ứng điều chuẩn chung của tăng cường dữ liệu~\cite{ouyang,randconv,fda}, cũng không tách khỏi khác biệt quy ước vẽ biên giữa các trung tâm.
+
+\subsection{Câu hỏi nghiên cứu}\label{sec:rq}
+Nghiên cứu trả lời năm câu hỏi. Điểm quan trọng: chỉ hai câu hỏi (RQ2, RQ3) chứa năm so sánh \emph{xác nhận} đã khai báo trước, được hiệu chỉnh Holm trong mỗi tập. Các câu hỏi còn lại là ước lượng có khoảng tin cậy, kiểm định riêng, hoặc khám phá. \Cref{tab:rq} ánh xạ từng câu hỏi về thiết kế đã khóa trong mã nguồn.
+
+\begin{description}[leftmargin=1.2cm,style=nextline]
+\item[RQ1] Chia dữ liệu video theo khung thổi phồng hiệu năng bao nhiêu so với chia theo chuỗi? Và suy luận coi ảnh là độc lập làm khoảng tin cậy hẹp đi bao nhiêu?
+\item[RQ2] Thiên kiến quy nạp của bộ mã hóa và tiền huấn luyện ảnh hưởng thế nào đến khoảng cách liên miền?\\ \emph{H1:} FPN/MiT-B2 có Dice ngoài miền cao hơn U-Net/ResNet-34 và DeepLabV3+/ResNet-50. \emph{H2:} tiền huấn luyện ImageNet cải thiện Dice ngoài miền nhiều hơn trong miền.
+\item[RQ3] Trao đổi thống kê màu Lab có cải thiện tổng quát hóa hơn rung màu thông thường không?\\ \emph{H3b:} E5 có Dice ngoài miền cao hơn E3 và cao hơn E4.
+\item[RQ4] Màu toàn cục giải thích bao nhiêu phần khoảng cách liên miền?\\ \emph{H3a:} khoảng cách màu Lab của ảnh tới phân bố nguồn dự báo Dice thấp hơn, sau khi kiểm soát kích thước polyp; chuẩn hóa màu khôi phục một phần khoảng cách ($R_k>0$).
+\item[RQ5] Mô hình thất bại ở đâu: polyp nhỏ, khung không có polyp, hay các kiểu lỗi nào?
+\end{description}
+
+\begin{table}[ht]
+\centering\small
+\caption[{Ánh xạ câu hỏi nghiên cứu về thiết kế đã khóa trong mã nguồn}]{Ánh xạ câu hỏi nghiên cứu về thiết kế đã khóa trong mã nguồn. Năm so sánh C1–C5 không thay đổi so với giao thức đã khai báo.}\label{tab:rq}
+\begin{tabularx}{\textwidth}{@{}lXll@{}}
+\toprule
+RQ & Thành phần thiết kế & Loại suy luận & Hiệu chỉnh bội\\
+\midrule
+RQ1 & E9 (CVC-ClinicDB, theo khung và theo chuỗi); so sánh CI theo ảnh và theo cụm & Ước lượng + CI & Không\\
+RQ2 & H1: C1 = E3$-$E1, C2 = E3$-$E8; H2: C3 = E3$-$E2 & Xác nhận & Holm\\
+RQ3 & H3b: C4 = E5$-$E3, C5 = E5$-$E4; E6, E7 để mô tả & Xác nhận & Holm\\
+RQ4 & H3a: hồi quy đa biến; thí nghiệm phản thực tế $R_k$; NSD làm chỉ báo gián tiếp & Kiểm định riêng & Không\\
+RQ5 & Độ nhạy theo kích thước, báo động giả, nhãn nguyên nhân lỗi & Khám phá & Không\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Đóng góp chính}
+\begin{enumerate}
+\item \textbf{Giao thức một nguồn kiểm soát rò rỉ.} Huấn luyện và chọn mô hình chỉ trên Kvasir-SEG, chia theo cụm ảnh gần trùng tái dựng bằng băm cảm nhận. Ba bộ ngoài và tập kiểm tra trong miền được đánh giá đúng một lần, có khóa bằng mã nguồn. Có thể kiểm chứng qua mã nguồn công bố và nhật ký đánh giá.
+\item \textbf{Định lượng mức thổi phồng do rò rỉ theo chuỗi (E9).} So sánh ghép cặp trên cùng 612 khung CVC-ClinicDB giữa kiểm định chéo theo khung và theo chuỗi: thổi phồng 0,050 [0,031; 0,070] Dice.
+\item \textbf{Khung suy luận theo cụm, được kiểm chứng trước khi dùng.} Bootstrap phân tầng theo seed và cụm, kiểm định hoán dấu theo cụm, hiệu chỉnh Holm. Mô phỏng cho thấy suy luận theo ảnh nâng sai lầm loại I lên 56\% ở ICC 0,57, trong khi suy luận theo cụm giữ ở 4,5\%.
+\item \textbf{Tách đóng góp của màu bằng can thiệp.} Một thang can thiệp ngoại quan (rung màu, trao đổi Lab, hoán đổi biên độ Fourier, RandConv) dưới cùng kiến trúc và ngân sách, cộng thí nghiệm phản thực tế đo tỉ lệ khoảng cách được khôi phục.
+\item \textbf{Hai phát hiện rò rỉ trên dữ liệu thật.} Kvasir-Sessile là tập con y hệt của Kvasir-SEG (196/196 ảnh, mặt nạ trùng tuyệt đối), nên không thể dùng làm tập kiểm tra ngoài miền. Tương tự, CVC-300 nằm trọn trong CVC-ColonDB, và ColonDB có 34 cặp ảnh trùng y hệt. Băm cảm nhận trên toàn ảnh nối nhầm các polyp khác nhau qua khung ảnh nội soi; băm vùng trung tâm khắc phục điều này (\cref{sec:realdata}).
+\item \textbf{Bộ quy tắc báo cáo tối thiểu} cho đánh giá phân đoạn y khoa trên dữ liệu có cấu trúc cụm (\cref{sec:protocol}).
+\end{enumerate}
+
+\subsection{Cấu trúc tài liệu}
+\Cref{ch:related} tổng quan các hướng liên quan. \Cref{ch:data} mô tả dữ liệu và giao thức kiểm soát rò rỉ. \Cref{ch:method} trình bày bài toán, kiến trúc, thang can thiệp, độ đo, khung thống kê và kiểm chứng bằng mô phỏng. \Cref{ch:results} trình bày kết quả theo RQ1–RQ5. \Cref{ch:discussion} thảo luận, đề xuất bộ quy tắc báo cáo và nêu hạn chế. \Cref{ch:conclusion} kết luận. Phụ lục chứa siêu tham số, chứng minh, ánh xạ mã nguồn, nội dung giao thức đã khai báo và quy trình tái lập.

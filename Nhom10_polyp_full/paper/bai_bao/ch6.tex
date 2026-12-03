@@ -1,0 +1,63 @@
+\section{Thảo luận và khuyến nghị}\label{ch:discussion}
+
+\subsection{Tổng hợp các phát hiện khoa học chính}
+\paragraph{Vì sao suy luận theo cụm là cần thiết.} Mô phỏng giải thích cơ chế: khi các ảnh trong cùng video có lỗi tương quan, phương sai của trung bình theo ảnh lớn hơn nhiều so với giả định độc lập, đúng bằng hệ số thiết kế $1+(n/m-1)\rho$. Kiểm định theo ảnh dùng phương sai sai nên tạo ra "ý nghĩa thống kê" từ nhiễu của vài chuỗi. Với 29 chuỗi ở ClinicDB và khoảng 15 video ở ColonDB, mỗi chuỗi có trọng lượng lớn, và một chuỗi khó có thể quyết định thứ hạng giữa hai phương pháp. Điều này cũng giải thích quan sát của Christodoulou và cộng sự rằng chênh lệch giữa các phương pháp hàng đầu thường nhỏ hơn độ rộng khoảng tin cậy~\cite{christo}.
+
+\paragraph{Diễn giải cơ chế màu.} Khung diễn giải được cố định trước khi có kết quả:
+\begin{itemize}
+\item Nếu E5 cải thiện ngoài miền và $R_k$ lớn, màu toàn cục là nguyên nhân chính, và trao đổi thống kê Lab học được bất biến tương ứng.
+\item Nếu E5 cải thiện nhưng $R_k$ nhỏ, lợi ích đến từ điều chuẩn chung, không phải bất biến màu.
+\item Nếu E6 hoặc E7 vượt E5 rõ rệt, khoảng cách liên miền chứa thành phần kết cấu hoặc tần số. Điều này phù hợp với lập luận của Ouyang và cộng sự rằng cần đa dạng hóa cả cường độ lẫn kết cấu~\cite{ouyang}.
+\item Nếu C4 không có ý nghĩa, kết quả âm tính này vẫn có giá trị vì nó hạn chế một giả định phổ biến.
+\end{itemize}
+Kết quả thực tế rơi vào kịch bản thứ hai mở rộng: trao đổi Lab cho Dice ngoài miền tương đương với không can thiệp trong $\pm$0,02 trên tập gộp, $R_k\le0{,}08$, và các phép đổi kết cấu cũng không giúp (\cref{sec:reduced}). Khoảng cách liên miền vì vậy không chủ yếu do màu toàn cục.
+
+\paragraph{Bằng chứng sơ bộ từ thí nghiệm thử.} Trên dịch chuyển tổng hợp (\cref{sec:robust}), mô hình có tiền huấn luyện gần như bất biến với màu toàn cục nhưng nhạy với mờ và nén. Nếu điều này đúng trên tập ngoài thật, kịch bản thứ hai hoặc thứ ba ở trên có nhiều khả năng xảy ra hơn kịch bản thứ nhất. Đây là dự báo được ghi lại trước khi có kết quả thiết kế chính, để có thể kiểm chứng.
+
+\paragraph{Trạng thái giả thuyết sau quy mô thu nhỏ.} Với đủ tám cấu hình, ba bộ ngoài miền thật và khung âm tính (\cref{sec:reduced}): H1 và H2 được ủng hộ; H3a và H3b không được ủng hộ. Kịch bản xảy ra là kịch bản thứ hai ở trên mở rộng: không phép tăng cường ngoại quan nào, kể cả phép đổi kết cấu, thu hẹp được khoảng cách. Với các mô hình đã huấn luyện ở đây, khoảng cách thay đổi theo kiến trúc và tiền huấn luyện nhiều hơn theo màu toàn cục; vai trò của kích thước polyp mới được thấy ở mức liên hệ trong từng bộ. Hệ quả cho thiết kế chính: nếu kết quả trên GPU lặp lại mẫu này, đóng góp chính của bài là phương pháp đánh giá và kết quả âm tính về màu, không phải một phương pháp tăng cường mới.
+
+\paragraph{Điều đề tài không kết luận.} Thiết kế chỉ thử các phép tăng cường trên FPN/MiT-B2. Vì vậy đề tài không kết luận về \emph{tương tác} giữa thiên kiến quy nạp của kiến trúc và tính bất biến màu. Kiểm định tương tác này cần thêm E5 trên U-Net và DeepLabV3+, là hướng phát triển ở \cref{ch:conclusion}.
+
+\subsection{Đề xuất bộ quy tắc báo cáo tối thiểu}\label{sec:protocol}
+Từ thiết kế và các phát hiện của đề tài, chúng tôi đề xuất bảy quy tắc tối thiểu cho mọi báo cáo phân đoạn y khoa trên dữ liệu có cấu trúc cụm (video, nhiều ảnh mỗi bệnh nhân, nhiều lát mỗi ca). Các quy tắc bổ sung, không thay thế, CLAIM và TRIPOD+AI~\cite{claim,tripod}.
+
+\begin{table}[ht]
+\centering\small
+\caption[{Bộ quy tắc báo cáo tối thiểu đề xuất và cách đề tài này đáp ứng}]{Bộ quy tắc báo cáo tối thiểu đề xuất và cách đề tài này đáp ứng.}\label{tab:protocol}
+\begin{tabularx}{\textwidth}{@{}clX X@{}}
+\toprule
+\# & Quy tắc & Yêu cầu cụ thể & Đáp ứng trong đề tài\\
+\midrule
+1 & Khai báo đơn vị độc lập & Nêu rõ cụm là gì (bệnh nhân, video, ca) và cách xác định; nếu tái dựng, báo cáo phương pháp và độ khớp với cụm thật & Băm cảm nhận, $\tau$ hiệu chỉnh theo ARI (\cref{alg:cluster})\\
+2 & Chia theo cụm & Không cụm nào có mặt ở hai phần; khóa file chia bằng mã băm & Chia Kvasir theo cụm, SHA-256\\
+3 & Báo cáo $n$, $m$, $n_\text{eff}$ & Số ảnh, số cụm và cỡ mẫu hiệu dụng ước lượng cho mỗi tập kiểm tra & \cref{tab:data}, \cref{fig:neff}\\
+4 & Suy luận theo cụm & Khoảng tin cậy và giá trị $p$ lấy mẫu lại theo cụm; nêu rõ đơn vị lấy mẫu & Bootstrap phân tầng, hoán dấu theo cụm\\
+5 & Báo cáo biến thiên huấn luyện & Tối thiểu 3 seed; độ lệch chuẩn giữa seed và tầng seed trong CI & Dự kiến 3 seed; quy mô thu nhỏ mới chạy 1 seed (\emph{chưa đáp ứng})\\
+6 & Khai báo trước so sánh chính & Số so sánh xác nhận, hiệu chỉnh bội, phân biệt với phân tích khám phá & 5 so sánh, Holm; khai báo trong giao thức nội bộ, chưa đăng ký công khai\\
+7 & Tập kiểm tra một lần & Cơ chế kỹ thuật ngăn đánh giá lại; báo cáo mọi lần chạy hợp lệ & \code{--confirm\_test}, nhật ký\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Giới hạn của nghiên cứu}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Giả định phân cụm.} Cụm tái dựng của ColonDB (9 cụm) và ETIS (17 cụm) \emph{thô hơn} số chuỗi theo mô tả gốc (13–15 và 34). Rủi ro vì vậy là mất năng lực kiểm định, không phải khoảng tin cậy hẹp giả tạo. Ngoài ra, bootstrap phân vị bác bỏ sai quá mức khi ít cụm: trong mô phỏng bổ sung với ICC bằng 0,5, tỉ lệ bác bỏ sai là 17,0\% với 5 cụm và 10,7\% với 9 cụm, trong khi sai số chuẩn CR2 với phân phối $t$ và wild cluster bootstrap giữ ở 2–7\%~\cite{cameron}. Kết quả ở ColonDB cần được đọc với giới hạn này (\cref{sec:reduced}).
+\item \textbf{Gom cụm bằng băm.} Kiểm tra trên Kvasir-SEG cho thấy không có ngưỡng $\tau$ nào tách sạch ảnh trùng khỏi ảnh khác polyp; nối chuỗi đơn liên kết lan rộng nhanh khi tăng $\tau$. Băm vùng trung tâm giảm nhưng không loại bỏ hoàn toàn ảnh hưởng của khung nội soi. Cụm tái dựng vì vậy có thể vừa sót cặp trùng (khác độ phóng) vừa nối nhầm; phân tích độ nhạy với $\tau_\text{sens}$ là bắt buộc.
+\item \textbf{Bộ dữ liệu phái sinh.} Kvasir-Sessile là tập con của Kvasir-SEG; các bộ "mới" khác cũng có thể chứa ảnh của bộ cũ. Mọi tập kiểm tra cần được đối chiếu chéo bằng băm với tập huấn luyện trước khi dùng.
+\item \textbf{Biến thiên huấn luyện.} Quy mô thu nhỏ chỉ có một seed, nên chưa ước lượng được biến thiên do huấn luyện và tầng seed của bootstrap không có tác dụng; khoảng tin cậy chỉ phản ánh biến thiên do mẫu kiểm tra. Mô phỏng cho độ phủ 91--94\% khi có 20 cụm; có thể cải thiện bằng bootstrap BCa hoặc bootstrap hoang dã theo cụm~\cite{cameron}.
+\item \textbf{Chọn mô hình.} Checkpoint chọn trên Kvasir-val có thể quá khớp nguồn; khoảng cách so với checkpoint tốt nhất ngoài miền chưa được đo~\cite{domainbed}.
+\item \textbf{Quy ước vẽ biên.} Khác biệt giữa các trung tâm (vẽ sát hay rộng, có tính cuống polyp hay không) bị Dice tính là lỗi mô hình. Đây là sai số hệ thống làm tăng $\lambda^\star$ trong \cref{eq:bendavid}, và không giảm khi thêm dữ liệu nguồn. Ba biện pháp giảm nhẹ:
+\begin{enumerate*}[label=(\roman*)]
+\item báo cáo NSD song song với Dice;
+\item gán nhãn nguyên nhân "quy ước biên khác" trong phân tích lỗi;
+\item cho nghiên cứu tiếp theo: một người gán nhãn vẽ lại mẫu ngẫu nhiên phân tầng theo cụm (khoảng 30 ảnh mỗi bộ ngoài) theo hướng dẫn của Kvasir-SEG, rồi dùng Dice giữa nhãn gốc và nhãn vẽ lại làm trần hiệu năng khi đổi quy ước.
+\end{enumerate*}
+\item \textbf{Phạm vi phép biến đổi.} Trao đổi Lab chỉ đổi thống kê bậc một và bậc hai của màu toàn cục. Nó không mô phỏng được biến đổi phi tuyến, phản chiếu cục bộ hay khác biệt cảm biến.
+\item \textbf{Khung không polyp có dấu vết thiết bị riêng.} Phần lớn khung không polyp của HyperKvasir có một ô màu ở góc mà ảnh Kvasir-SEG không có. Mọi số đo báo động giả, và nhất là kết quả huấn luyện có khung không polyp (\cref{sec:negtrain}), chịu ảnh hưởng của khác biệt này.
+\item \textbf{Hai bệnh viện đích.} CVC-ClinicDB và CVC-ColonDB cùng một bệnh viện; phương sai giữa bệnh viện không ước lượng được, và kết quả không khái quát sang bệnh viện khác. Không bộ nào cung cấp mã bệnh nhân, nên đơn vị độc lập thật có thể ít hơn số cụm.
+\item \textbf{Quy mô.} MiT-B0 và RegNetX-800MF, 160 px, 12 epoch: kết luận có thể đổi ở quy mô đầy đủ, nhất là với polyp nhỏ vốn chịu thiệt nhiều nhất ở độ phân giải thấp. Chuỗi ClinicDB là chuỗi tái dựng.
+\item \textbf{Dữ liệu.} Mọi bộ chỉ chọn khung có polyp rõ, nên hiệu năng trên video liên tục với khung mờ, khói và dụng cụ gần như chắc chắn thấp hơn. Thí nghiệm thử xác nhận điều này ở khía cạnh báo động giả: 63\%--93\% khung không có polyp bị báo nhầm (\cref{sec:negatives}). Ba bộ ngoài nhỏ, cũ, chủ yếu từ châu Âu. Kết luận chỉ áp cho Kvasir-SEG làm nguồn, và không áp cho thiết bị hiện đại hay dân số châu Á khi chưa kiểm chứng.
+\end{itemize}
+
+\subsection{Ý nghĩa thực tiễn}
+Với một bệnh viện chỉ có dữ liệu của mình, câu hỏi thực tế là mô hình sẽ hoạt động ra sao ở nơi khác, và giao thức một nguồn trả lời trực tiếp câu hỏi đó. Về đánh giá, báo cáo đa trung tâm cần chia và suy luận theo bệnh nhân hoặc theo video, kèm khoảng tin cậy, nhất là khi chênh lệch giữa các phương pháp chỉ 1–2 điểm Dice. Về chi phí, ba kiến trúc cần 25–35 GFLOPs ở $352\times352$, trong phạm vi chạy thời gian thực trên GPU phổ thông (23–30 ảnh/giây ở 160 px trên một luồng CPU, \cref{tab:features}; cần đo lại ở 352 px trên GPU); các phép tăng cường không làm tăng chi phí suy luận. Tuy vậy, tỉ lệ báo động giả cao trên khung không có polyp (\cref{sec:negatives}) cho thấy mô hình huấn luyện chỉ trên ảnh có polyp chưa dùng được trong hỗ trợ nội soi, bất kể Dice.

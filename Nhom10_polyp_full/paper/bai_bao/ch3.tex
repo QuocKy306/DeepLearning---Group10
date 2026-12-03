@@ -1,0 +1,141 @@
+\section{Dữ liệu và giao thức kiểm soát rò rỉ}\label{ch:data}
+
+\subsection{Mô tả tập dữ liệu}
+\Cref{tab:data} tóm tắt bốn bộ dữ liệu. Kvasir-SEG là miền nguồn duy nhất; ba bộ còn lại là miền đích, không tham gia huấn luyện, chọn siêu tham số hay chọn checkpoint ở bất kỳ thí nghiệm E1–E8 nào. Tập khung âm tính (không có polyp) là tùy chọn, dùng để đo báo động giả.
+
+\begin{table}[ht]
+\centering\small
+\begin{threeparttable}
+\caption[{Bốn bộ dữ liệu}]{Bốn bộ dữ liệu. Số ảnh, độ phân giải và số video theo mô tả gốc.}\label{tab:data}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}Xp{1.6cm}p{3.3cm}p{2.5cm}@{}}
+\toprule
+Bộ dữ liệu & Vai trò & Số ảnh & Cấu trúc & Đơn vị suy luận\\
+\midrule
+Kvasir-SEG~\cite{kvasir} & Nguồn: huấn luyện, kiểm định, kiểm tra trong miền & 1000 & Ảnh tĩnh, 332–1920 × 352–1072 px; 4 cặp gần trùng & Cụm gần trùng\\
+Kvasir-Sessile & Phân nhóm khó \emph{trong miền} (không phải tập ngoài) & 196 & Tập con của Kvasir-SEG (\cref{sec:realdata}) & Theo Kvasir-SEG\\
+CVC-ClinicDB~\cite{clinicdb} & Đích; E9 & 612 & Hospital Clínic, Barcelona; 29 chuỗi (31 chuỗi, 23 bệnh nhân theo~\cite{vazquez}); gói PraNet 550 + 62 ghép đủ khung 1–612 & Chuỗi (tạm tái dựng)\\
+CVC-ColonDB~\cite{colondb} & Đích & 380\tnote{a} & Hospital Clínic, Barcelona; 13–15 chuỗi theo mô tả gốc (bản 300 ảnh); 34 cặp ảnh trùng y hệt & Đoạn video $\cup$ băm (9 cụm)\\
+ETIS-LaribPolypDB~\cite{etis} & Đích & 196 & Bệnh viện Lariboisière, Paris; 34 video theo mô tả gốc; nhiều polyp nhỏ; 3 cặp trùng & Đoạn video $\cup$ băm (17 cụm)\\
+Khung âm tính~\cite{hyperkvasir} & Đo báo động giả & 450 (3 lớp $\times$ 150) & Khung đại tràng không có polyp, HyperKvasir; 26 cặp gần trùng & Băm (428 cụm)\\
+\bottomrule
+\end{tabularx}
+\begin{tablenotes}\footnotesize
+\item[a] Bản 380 ảnh lấy từ gói TestDataset của PraNet. CVC-300 trong cùng gói nằm trọn trong CVC-ColonDB (60/60 ảnh trùng) nên bị loại.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Trước khi chia, mỗi cặp ảnh–mặt nạ được kiểm tra: thiếu mặt nạ, lệch kích thước, mặt nạ rỗng, mặt nạ không nhị phân và ảnh trùng hoàn toàn theo MD5. Mặt nạ được nhị phân hóa ở ngưỡng 128, vì nhiều bộ lưu mặt nạ dạng JPEG có nhiễu nén. Trên Kvasir-SEG thật, cả 1000 cặp ảnh–mặt nạ đều hợp lệ; cả 1000 mặt nạ đều có giá trị trung gian do nén JPEG, xác nhận bước nhị phân hóa là cần thiết.
+
+\subsection{Giao thức phân cụm chống rò rỉ}\label{sec:cluster}
+\paragraph{Động cơ.} Kvasir-SEG chứa các ảnh gần trùng của cùng polyp; các bộ CVC và ETIS là khung trích từ video. Nếu những ảnh này rơi vào cả hai phía của một phép chia, hiệu năng bị thổi phồng. Nếu suy luận coi chúng là độc lập, khoảng tin cậy hẹp giả tạo.
+
+\paragraph{Thiết kế.} Mỗi ảnh được cắt lấy 60\% vùng trung tâm (lý do ở \cref{sec:realdata}), thu nhỏ, chuyển xám và mã hóa bằng hai mã băm 64 bit. dHash là dấu của hiệu độ sáng giữa hai điểm kề nhau. pHash là dấu của 64 hệ số DCT tần thấp so với trung vị của chúng. Hai ảnh được nối cạnh nếu khoảng cách Hamming của \emph{cả hai} mã băm không vượt $\tau$. Yêu cầu cả hai giảm ghép nhầm, vì hai mã băm nhạy với các kiểu biến đổi khác nhau. Cụm là thành phần liên thông của đồ thị:
+\begin{equation}\label{eq:edge}
+(i,j)\in E \iff d_H\!\left(h^d_i,h^d_j\right)\le\tau \;\wedge\; d_H\!\left(h^p_i,h^p_j\right)\le\tau,\qquad \mathcal{C}=\operatorname{ConnectedComponents}(V,E).
+\end{equation}
+
+\begin{algorithm}[ht]
+\caption[{Gom cụm ảnh gần trùng và hiệu chỉnh ngưỡng}]{Gom cụm ảnh gần trùng và hiệu chỉnh ngưỡng}\label{alg:cluster}
+\KwIn{Ảnh $\{x_i\}_{i=1}^{n}$; với ClinicDB thêm nhãn chuỗi chính thức $\{s_i\}$}
+\KwOut{Nhãn cụm $\{c_i\}$; ngưỡng $\tau^\star$}
+\For{$i\gets 1$ \KwTo $n$}{$\tilde x_i\gets$ vùng trung tâm 60\% của $x_i$\;$h^d_i\gets\operatorname{dHash}(\tilde x_i)$;\ $h^p_i\gets\operatorname{pHash}(\tilde x_i)$}
+\For{$\tau\in\{2,4,\dots,32\}$ \tcp*{chỉ trên ClinicDB}}{
+  $E_\tau\gets\{(i,j): d_H(h^d_i,h^d_j)\le\tau \wedge d_H(h^p_i,h^p_j)\le\tau\}$\;
+  $c^{(\tau)}\gets$ thành phần liên thông của $(V,E_\tau)$ bằng hợp-tìm\;
+  $a_\tau\gets\operatorname{ARI}(c^{(\tau)},s)$\;}
+$\tau^\star\gets\arg\max_\tau a_\tau$\;
+Áp $\tau^\star$ cho Kvasir-SEG, CVC-ColonDB, ETIS; lặp lại với $\tau_\text{sens}>\tau^\star$ cho phân tích độ nhạy\;
+\If{dữ liệu là khung video đánh số theo thứ tự}{hợp cụm với các đoạn liên tiếp tách theo \cref{eq:seg}\;}
+\end{algorithm}
+
+\paragraph{Hiệu chỉnh ngưỡng.} Khi có dữ liệu CVC, ngưỡng $\tau$ được hiệu chỉnh trên CVC-ClinicDB, nơi có bảng chuỗi chính thức, bằng cách cực đại chỉ số Rand hiệu chỉnh (ARI) giữa cụm tái dựng và chuỗi thật (\cref{alg:cluster}). Ngưỡng tốt nhất rồi được áp cho các bộ khác. Hai khung cùng video có thể khác góc nhìn và không bị nối, nên cụm dựng \emph{chỉ bằng băm} có xu hướng nhỏ hơn cụm thật. Sau khi bổ sung bước tách đoạn theo thứ tự khung bên dưới, cụm cuối cùng lại thô hơn số chuỗi theo mô tả gốc ở ColonDB và ETIS (\cref{sec:extdata}). Vì vậy luôn báo cáo thêm phân tích độ nhạy với ngưỡng lỏng hơn. Bảng chuỗi ClinicDB được điền tay theo trang chính thức; trong kiểm thử trên dữ liệu giả, công cụ gợi ý ranh giới tự động tìm được 5 trên 6 chuỗi và gộp nhầm hai chuỗi liền nhau. Đây là lý do bảng chính thức là nguồn duy nhất cho kết quả.
+
+\paragraph{Bổ sung cho dữ liệu video: tách đoạn theo thứ tự khung.} Băm cảm nhận chỉ nối các ảnh gần như y hệt, nên với dữ liệu trích từ video nó chia quá vụn: các khung cùng video nhưng camera đã di chuyển bị coi là độc lập. Khi số thứ tự file theo thứ tự video (kiểm chứng được bằng \cref{tab:order}), ta bổ sung một bước. Gọi $g_i$ là ảnh xám thu nhỏ $32\times24$ của khung $i$ và $d_i=\overline{|g_{i+1}-g_i|}$. Ranh giới đoạn được đặt tại
+\begin{equation}\label{eq:seg}
+\mathcal{B}=\{\,i:\ d_i>\kappa\cdot\operatorname{median}_j d_j\,\},
+\end{equation}
+với ức chế lân cận để mỗi đoạn dài tối thiểu vài khung. Cụm cuối cùng là thành phần liên thông của đồ thị hợp hai loại cạnh: cạnh giữa hai khung liền nhau cùng đoạn, và cạnh băm của \cref{eq:edge}. Hằng số $\kappa$ được hiệu chỉnh trên bộ có số chuỗi đã biết (\cref{sec:extdata}). Cách dựng này thô hơn chỉ dùng băm, tức thận trọng hơn cho suy luận.
+
+\paragraph{Chia Kvasir-SEG.} Kvasir-SEG được chia 80/10/10 theo cụm, với seed chia cố định độc lập với seed huấn luyện. Điều kiện bắt buộc là không cụm nào xuất hiện ở hai phần. File chia được khóa bằng mã băm SHA-256; huấn luyện và đánh giá dừng nếu file bị sửa. Cùng thủ tục băm được chạy chéo giữa các bộ để phát hiện ảnh trùng giữa nguồn và đích, đặc biệt khi dùng PolypGen hoặc HyperKvasir. Với $\tau=8$, 1000 ảnh Kvasir-SEG tạo 996 cụm (4 cặp trùng), chia thành 800/100/100 ảnh; tập kiểm tra gồm 100 cụm. Số ảnh polyp không cuống ở ba phần là 155/27/14.
+
+\subsection{Kiểm tra trên dữ liệu thật: hai nguồn rò rỉ}\label{sec:realdata}
+Toàn bộ giai đoạn dữ liệu đã chạy trên Kvasir-SEG và Kvasir-Sessile do nhóm cung cấp. \Cref{tab:realdata} tóm tắt các số đo.
+
+\begin{table}[ht]
+\centering\small
+\caption[Đặc điểm Kvasir-SEG và Kvasir-Sessile đo trên dữ liệu thật]{Đặc điểm Kvasir-SEG và Kvasir-Sessile đo trên dữ liệu thật (\code{reports/}). Số polyp theo kích thước dựa trên tỉ lệ diện tích mặt nạ trên ảnh.}\label{tab:realdata}
+\begin{tabularx}{\textwidth}{@{}Xcc@{}}
+\toprule
+Đại lượng & Kvasir-SEG & Kvasir-Sessile\\
+\midrule
+Số ảnh / mặt nạ hợp lệ & 1000 / 1000 & 196 / 196\\
+Độ phân giải (rộng × cao, px) & 332–1920 × 352–1072 & như Kvasir-SEG\\
+Diện tích polyp: trung bình; trung vị & 15,4\%; 11,4\% & 7,7\%; 4,2\%\\
+Diện tích polyp: nhỏ nhất – lớn nhất & 0,47\% – 81,2\% & 0,47\% – 57,9\%\\
+Ảnh có polyp nhỏ ($<1\%$) / vừa (1–5\%) / lớn & 6 / 194 / 800 & 5 / 110 / 81\\
+Màu Lab trung bình ($L$, $a$, $b$) & 48,4; 26,3; 27,4 & 49,3; 27,6; 28,7\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Kvasir-Sessile là tập con của Kvasir-SEG.} Cả 196 ảnh của Kvasir-Sessile trùng tên và trùng kích thước với ảnh trong Kvasir-SEG. MD5 khác nhau vì file đã được mã hóa lại, nhưng độ lệch điểm ảnh tuyệt đối trung bình chỉ 0,27/255 (trung vị; lớn nhất 1,47/255), và mặt nạ trùng tuyệt đối (Dice bằng 1,000 ở cả 196 ảnh). Băm cảm nhận phát hiện đủ 196 cặp, cộng thêm vài cặp giữa ảnh không cuống và ảnh gần trùng khác của Kvasir-SEG. Hệ quả: một nghiên cứu huấn luyện trên Kvasir-SEG rồi "kiểm tra ngoài miền" trên Kvasir-Sessile sẽ đo lại chính dữ liệu huấn luyện. Trong đề tài, Kvasir-Sessile chỉ được dùng như một phân nhóm khó trong miền: polyp không cuống có diện tích trung vị 4,2\%, chưa bằng 40\% mức của toàn bộ Kvasir-SEG.
+
+\paragraph{Băm toàn ảnh nối nhầm qua khung ảnh nội soi.} Phiên bản đầu của \cref{alg:cluster} băm toàn ảnh. Trên Kvasir-SEG, ngưỡng $\tau=10$ tạo 21 cụm nhiều ảnh, nhưng kiểm tra bằng mắt cho thấy phần lớn là các polyp khác nhau. Chúng bị nối vì cùng có viền bát giác, ô đen ở góc và chữ chèn (ngày giờ, thông số). Tăng ngưỡng làm nối chuỗi lan rộng: $\tau=12$ tạo một cụm 126 ảnh, $\tau=16$ tạo một cụm 762 ảnh. Băm 60\% vùng trung tâm loại phần lớn ảnh hưởng của khung: các cặp ở khoảng cách 0, 8 và 11 là ảnh trùng thật (cùng polyp, có cặp khác độ phóng), còn các cặp ở 10 và 12 là polyp khác nhau (\cref{fig:hash}). Không có ngưỡng tách sạch hai nhóm. Chúng tôi chọn $\tau=8$ cho phân tích chính (không nối nhầm trong các cặp đã kiểm tra) và $\tau_\text{sens}=11$ cho phân tích độ nhạy. Ngưỡng sẽ được hiệu chỉnh lại theo ARI khi có bảng chuỗi CVC-ClinicDB.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{fig6_hash.png}
+\caption[Băm toàn ảnh và băm vùng trung tâm trên Kvasir-SEG thật]{Băm toàn ảnh và băm vùng trung tâm trên Kvasir-SEG thật. Trái: băm toàn ảnh nối hai polyp khác nhau vì khung nội soi giống nhau. Giữa và phải: với băm vùng trung tâm, các cặp ở khoảng cách 11 và 0 là cùng một polyp.}\label{fig:hash}
+\end{figure}
+
+\paragraph{Hệ quả cho suy luận.} Với băm vùng trung tâm, 100 ảnh kiểm tra của Kvasir-SEG thuộc 100 cụm khác nhau, nên khoảng tin cậy theo cụm gần như trùng khoảng theo ảnh (\cref{sec:pilot}). Cấu trúc cụm của Kvasir-SEG vì vậy không đáng kể, khác hẳn với các bộ trích từ video. Suy luận theo cụm quan trọng chủ yếu ở các tập ngoài.
+
+\subsection{Dữ liệu ngoài miền thật: nguồn, trùng lặp và cấu trúc video}\label{sec:extdata}
+Ba bộ ngoài miền được lấy từ gói dữ liệu của PraNet~\cite{pranet} do nhóm cung cấp, rồi được thu nhỏ cạnh dài về 384 px (JPEG chất lượng 95), giống bản Kvasir-SEG dùng cho thí nghiệm thử. Các kiểm tra trên dữ liệu thật cho bốn kết quả.
+
+\paragraph{Hai bệnh viện đích.} CVC-ClinicDB và CVC-ColonDB cùng đến từ Hospital Clínic, Barcelona; nhóm tác giả gốc đã gộp hai bộ thành một bộ 912 ảnh của 36 bệnh nhân~\cite{vazquez}. Chỉ ETIS-LaribPolypDB đến từ một bệnh viện khác. Ba bộ ngoài vì vậy đại diện cho \emph{hai} bệnh viện đích; chữ “liên trung tâm” trong tài liệu được hiểu theo nghĩa đó.
+
+\paragraph{CVC-ClinicDB đầy đủ.} Gói PraNet tách ClinicDB thành 550 ảnh trong tập huấn luyện và 62 ảnh trong tập kiểm tra. Hai phần ghép lại vừa đủ các số khung 1–612, không trùng và không thiếu, nên giữ được số khung gốc để ánh xạ chuỗi video.
+
+\paragraph{Trùng lặp.} Không có ảnh nào trùng giữa Kvasir-SEG và ba bộ ngoài, nên giao thức một nguồn sạch. Tuy vậy:
+\begin{itemize}
+\item CVC-300, tập kiểm tra của EndoScene có trong gói PraNet, nằm trọn trong CVC-ColonDB: cả 60/60 ảnh có cặp trùng, khoảng cách Hamming trung vị bằng 0. Đánh giá trên cả hai bộ như hai tập độc lập là đếm trùng; đề tài loại CVC-300.
+\item CVC-ColonDB có 34 cặp ảnh trùng y hệt theo MD5 ngay trong bộ (Dice mặt nạ giữa hai ảnh trùng từ 0,936 trở lên), ETIS có 3 cặp. Nếu không gom vào cùng cụm, các cặp này làm tăng cỡ mẫu một cách giả tạo.
+\end{itemize}
+
+\paragraph{Thứ tự số file theo thứ tự video.} Ở cả ba bộ, hai khung có số liền nhau giống nhau hơn hẳn hai khung ngẫu nhiên (\cref{tab:order}). Vì vậy cụm chỉ dựng bằng băm, vốn chỉ nối ảnh gần như y hệt, chia quá vụn: ColonDB thành 327 cụm và ETIS thành 151 cụm.
+
+\begin{table}[ht]
+\centering\small
+\caption[Khác biệt điểm ảnh giữa khung liền nhau và giữa cặp ngẫu nhiên]{Khác biệt điểm ảnh trung bình (ảnh xám 32$\times$24) giữa hai khung có số liền nhau và giữa hai khung ngẫu nhiên.}\label{tab:order}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Bộ & Khung liền nhau (trung vị) & Cặp ngẫu nhiên (trung vị) & Tỉ lệ cặp $<20$: liền nhau / ngẫu nhiên\\
+\midrule
+CVC-ClinicDB & 13,4 & 34,6 & 73\% / 7\%\\
+CVC-ColonDB & 18,3 & 42,5 & 55\% / 3\%\\
+ETIS & 22,4 & 57,1 & 46\% / 2\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tái dựng chuỗi video (tạm thời).} Nhóm chưa điền bảng chuỗi chính thức của ClinicDB, nên đề tài tái dựng chuỗi từ dữ liệu. Ranh giới là 28 đỉnh khác biệt lớn nhất giữa hai khung liền nhau, với ức chế lân cận 5 khung, vì bài báo gốc công bố 29 chuỗi. Ranh giới yếu nhất có khác biệt 33,3, gấp 2,6 lần trung vị bên trong chuỗi (12,9) và 2,5 lần trung vị của mọi cặp khung liền nhau (13,4). Tỉ số $\kappa=33{,}3/13{,}4\approx2{,}5$ được dùng làm ngưỡng theo \cref{eq:seg} cho ColonDB (22 đoạn) và ETIS (20 đoạn). Cụm cuối cùng là hợp của các đoạn liên tiếp và các cặp nối bằng băm ($\tau=8$): ClinicDB có 29 cụm, ColonDB 9 cụm (các ảnh trùng nối nhiều đoạn với nhau), ETIS 17 cụm. Cách dựng này thô hơn, tức thận trọng hơn, so với chỉ dùng băm. Mọi kết quả trên ClinicDB phải được chạy lại khi có Bảng 1 chính thức; mã đã sẵn sàng (\code{src/clinicdb\_sequences.py}).
+
+\paragraph{Khung âm tính (HyperKvasir).} Từ gói \code{labeled-images} của HyperKvasir, lấy ngẫu nhiên (seed 2024) 150 ảnh mỗi lớp từ ba lớp đại tràng không có polyp: \code{cecum}, \code{retroflex-rectum} và \code{bbps-2-3}; các lớp \code{polyps}, \code{dyed-lifted-polyps} và \code{dyed-resection-margins} bị loại. Ảnh được thu nhỏ như các bộ khác. Kiểm tra trùng lặp: khoảng cách Hamming nhỏ nhất tới Kvasir-SEG là 12 (tới ClinicDB, ColonDB, ETIS lần lượt 16, 14, 17), không có cặp nào ở khoảng cách $\le11$, nên khung âm tính sạch với các bộ còn lại. Bên trong tập có 26 cặp gần trùng ($\tau=8$), gom thành 428 cụm cho 450 ảnh ($\tau_\text{sens}=11$: 417 cụm).
+
+\subsection{Lượng hóa cỡ mẫu hiệu dụng}\label{sec:neff}
+Với $n$ ảnh trong $m$ cụm, cỡ cụm trung bình $n/m$ và tương quan nội cụm $\rho$, hệ số thiết kế của Kish~\cite{kish} cho cỡ mẫu hiệu dụng:
+\begin{equation}\label{eq:neff}
+n_\text{eff}\approx\frac{n}{1+\left(n/m-1\right)\rho}.
+\end{equation}
+Với CVC-ClinicDB ($n=612$, $m=29$) và $\rho=0{,}5$, ta có $n_\text{eff}\approx 55$, chưa bằng một phần mười số ảnh. \Cref{fig:neff} vẽ $n_\text{eff}$ theo $\rho$ cho ba bộ ngoài; chứng minh ở \cref{app:proof}. Hệ quả trực tiếp: một kiểm định coi 612 khung là độc lập dùng phương sai nhỏ hơn thật khoảng $1+(n/m-1)\rho$ lần.
+
+\paragraph{Số cụm thật.} Sau khi dựng cụm (\cref{sec:extdata}), số cụm thật là: Kvasir-test 100/100 ảnh, ClinicDB 29/612, ColonDB 9/380, ETIS 17/196, khung âm tính 428/450. Cỡ cụm trung bình vì vậy là 1 ở Kvasir-test và khung âm tính, nhưng 21, 42 và 12 ở ba bộ ngoài. Đúng như \cref{eq:neff} dự đoán, tỉ số độ rộng giữa khoảng tin cậy theo cụm và theo ảnh trên các bộ ngoài lớn hơn 1 ở hầu hết phép so sánh (1,34–4,07 với P3$-$P2; 0,93–2,49 với P5$-$P3), và xấp xỉ 1 ở Kvasir-test và khung âm tính. Tỉ số phụ thuộc tương quan nội cụm của \emph{hiệu ghép cặp}, vốn nhỏ hơn tương quan nội cụm của Dice (\cref{sec:pilotext,sec:negatives}).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.62\textwidth]{fig4_neff.png}
+\caption[{Cỡ mẫu hiệu dụng theo ICC (thang log) cho ba bộ ngoài, tính từ \cref{eq:neff} với số video theo mô tả gốc}]{Cỡ mẫu hiệu dụng theo ICC (thang log) cho ba bộ ngoài, tính từ \cref{eq:neff} với số video theo mô tả gốc.}\label{fig:neff}
+\end{figure}
+
+\subsection{Đạo đức và thỏa thuận sử dụng dữ liệu}
+Đề tài chỉ dùng dữ liệu công khai đã khử định danh. CVC-ClinicDB và CVC-ColonDB được cấp theo thỏa thuận sử dụng với Trung tâm thị giác máy tính và Bệnh viện Clinic, Barcelona: \nhom{ngày ký, người ký}. Kvasir-SEG và HyperKvasir dùng theo giấy phép của Simula; ETIS-LaribPolypDB theo điều khoản trên trang chính thức. Không có dữ liệu bệnh nhân mới được thu thập, nên đề tài không cần phê duyệt của hội đồng đạo đức \nhom{xác nhận theo quy định của trường}. Bản demo hiển thị cảnh báo rằng công cụ không dùng để chẩn đoán.
