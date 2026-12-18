@@ -7,7 +7,7 @@ Khoa Toán – Ứng dụng · Khoa học dữ liệu DDU1231 · Giảng viên h
 
 Mô hình đã học trên ảnh nội soi từ một nguồn sẽ phân đoạn polyp chính xác đến đâu khi chuyển sang nguồn ảnh khác? Nhóm huấn luyện tám cấu hình trên cùng 800 ảnh Kvasir-SEG, sau đó đánh giá trên 1.188 ảnh từ ba bộ dữ liệu ngoài. Nhóm kiểm tra riêng ảnh không có polyp để đo mức độ báo động giả.
 
-**Kết quả chính.** Mô hình tham chiếu P3 đạt mDice 0,850 trên Kvasir-SEG, giảm còn 0,731 trên ba tập ngoài gộp lại và 0,584 trên ETIS. P3 phân đoạn tốt hơn P1 trên cả ba tập ngoài nhưng cũng báo nhầm thường xuyên hơn trên ảnh không có polyp. Vì vậy, nhóm báo cáo cả độ chính xác của vùng phân đoạn lẫn tỷ lệ báo động giả.
+**Kết quả chính.** Trong lần chạy dùng cho báo cáo, mô hình tham chiếu P3 đạt mDice 0,850 trên Kvasir-test, 0,731 trên ba tập ngoài gộp lại và 0,584 trên ETIS. Trên 450 khung không có polyp, P3 báo động giả ở 63,3% số khung, so với 36,9% của P1. Khi nhóm huấn luyện lại để đóng gói demo, thứ hạng P1 và P3 trên tập gộp ngoài đảo chiều. Vì vậy, cần đọc kết quả cùng với cấu hình và lần chạy tương ứng.
 
 > Đồ án phục vụ học tập và nghiên cứu. Các mô hình chưa được thẩm định lâm sàng. Không dùng kết quả demo để chẩn đoán hoặc quyết định điều trị.
 
@@ -20,6 +20,22 @@ Mô hình đã học trên ảnh nội soi từ một nguồn sẽ phân đoạn
 | Thử mô hình với ảnh mới | [Chạy bằng Python](#chạy-bằng-python) với trọng số có sẵn |
 | Huấn luyện lại | [Quy trình thực nghiệm](#huấn-luyện-lại) · [Mã nguồn](MANGUON/README.md) |
 | Theo dõi công việc của nhóm | [Đề cương](../Nhom17_PhanDoanPolypDaiTrang_Proposal.pdf) · [Bảng tiến độ](CAPNHATIENDO/09.CAPNHATTIENDO.xlsx) · [Nhật ký commit](../NHAT_KY_GITHUB.md) |
+
+[Câu hỏi nghiên cứu](#câu-hỏi-nghiên-cứu) · [Dữ liệu](#dữ-liệu-và-cách-chia-tập) · [Thiết kế](#thiết-kế-thực-nghiệm) · [Kết quả](#kết-quả-thực-nghiệm) · [Hai lần chạy](#đối-chiếu-hai-lần-huấn-luyện) · [Hồ sơ](#đối-chiếu-báo-cáo-và-nhật-ký)
+
+## Câu hỏi nghiên cứu
+
+Trong phân đoạn nhị phân, mô hình gán cho mỗi điểm ảnh một xác suất thuộc vùng polyp. Nhóm chuyển bản đồ xác suất thành mặt nạ ở ngưỡng 0,5 rồi so sánh với nhãn chuẩn. Với mỗi tập ngoài, khoảng cách tổng quát hóa được tính bằng mDice trên Kvasir-test trừ mDice trên tập đó.
+
+[Chương 1 của báo cáo](BAOCAO/BaoCao.pdf) đặt ra năm câu hỏi. Các mã dưới đây theo cách đánh số trong báo cáo. C1–C5 là năm so sánh chính. Nhóm xem xét riêng rò rỉ, mức phục hồi sau chuẩn hóa màu và các kiểu lỗi.
+
+| Câu hỏi | Giả thuyết hoặc đại lượng cần kiểm tra | Cách kiểm tra ở quy mô thu nhỏ |
+| --- | --- | --- |
+| RQ1 · Chia dữ liệu video | Điểm Dice thay đổi bao nhiêu khi các khung cùng chuỗi có thể nằm ở hai tập? | So sánh hai cách chia ClinicDB trong E9 và đối chiếu độ rộng khoảng tin cậy theo ảnh với theo cụm. |
+| RQ2 · Kiến trúc và tiền huấn luyện | H1 dự đoán FPN/MiT đạt Dice ngoài miền cao hơn hai kiến trúc CNN. H2 dự đoán lợi ích từ ImageNet lớn hơn ở ngoài miền. | C1 và C2 so sánh P3 với P1 và P8. C3 so sánh P3 với P2 trong và ngoài miền. |
+| RQ3 · Tăng cường màu | H3b dự đoán trao đổi màu Lab tốt hơn cả cấu hình gốc và rung màu thông thường. | C4 và C5 so sánh P5 với P3 và P4. P6 và P7 là đối chứng bổ sung. |
+| RQ4 · Màu toàn cục | H3a dự đoán màu càng xa phân bố nguồn thì Dice càng thấp và chuẩn hóa màu sẽ khôi phục một phần khoảng cách. | Hồi quy có kiểm soát kích thước polyp, sau đó so sánh P3 trên cùng ảnh trước và sau chuẩn hóa. |
+| RQ5 · Trường hợp thất bại | Khi nào mô hình bỏ sót polyp hoặc dự đoán có polyp trên ảnh âm tính? | Phân tích theo kích thước, kiểu lỗi và thử thay đổi dấu hiệu thiết bị trên góc ảnh. |
 
 ## Demo ngoại tuyến
 
@@ -54,6 +70,31 @@ Nhóm tính dHash và pHash ở vùng trung tâm ảnh để tìm các khung g�
 
 [Chia Kvasir-SEG](DULIEU/splits/kvasir_split.csv) · [Chia khung âm tính](DULIEU/splits/negatives_split.csv) · [Các phần kiểm định E9](DULIEU/splits/e9_folds.csv) · [Ảnh trùng giữa các bộ](KETQUA/reports/cross_dataset_duplicates.csv)
 
+### Kiểm tra trùng lặp và đơn vị phân tích
+
+- [Kvasir-SEG](DULIEU/splits/kvasir_split.csv) có 996 cụm trên 1.000 ảnh. Đối chiếu cột `cluster` với `split` cho thấy không cụm nào xuất hiện ở nhiều phần. Seed chia tập là 20240601, tách biệt với seed huấn luyện.
+- Ba tập ngoài gồm [29 chuỗi ClinicDB](DULIEU/splits/clusters_clinicdb.csv), [9 cụm ColonDB](DULIEU/splits/clusters_colondb.csv) và [17 cụm ETIS](DULIEU/splits/clusters_etis.csv). Các cụm tái dựng giúp xử lý sự phụ thuộc giữa ảnh, nhưng không xác nhận danh tính bệnh nhân.
+- [Kết quả kiểm tra dữ liệu](KETQUA/reports/data_check.json) ghi nhận 34 cặp trùng MD5 trong ColonDB và 3 cặp trong ETIS. [Danh sách Kvasir-Sessile](DULIEU/data/kvasir_sessile_ids.txt) gồm 196 mã ảnh thuộc Kvasir-SEG, dùng để phân tích nhóm polyp không cuống.
+- HyperKvasir có 428 cụm. Ba lớp `bbps-2-3`, `cecum` và `retroflex-rectum` đóng góp mỗi lớp 150 khung. Xem [phân bố lớp](DULIEU/splits/negatives_split.csv) và [thống kê cụm](KETQUA/reports/clusters_summary.json).
+
+## Thiết kế thực nghiệm
+
+Các bảng kết quả chính dùng cấu hình P trong lần chạy thu nhỏ. Cấu hình E mô tả thiết kế đầy đủ để tham khảo khi có thêm tài nguyên. Tên E9 cũng được dùng cho thư mục lưu thí nghiệm rò rỉ chạy bằng P9.
+
+| Thành phần | Thiết kế đầy đủ | Lần chạy chính trong báo cáo |
+| --- | --- | --- |
+| U-Net và DeepLabV3+ | E1 dùng ResNet-34, E8 dùng ResNet-50 | P1 và P8 dùng RegNetX-800MF |
+| FPN | MiT-B2 | MiT-B0 |
+| Ảnh đầu vào và số ảnh mỗi lô | 352 × 352, lô 16 | 160 × 160, lô 8 |
+| Số epoch tối đa và số epoch chờ dừng sớm | 100 và 15 | 12 và 5 |
+| Tốc độ học | Chọn trong 0,00005, 0,0002 và 0,0008 | Khởi đầu 0,0002, điều chỉnh theo lịch cosine |
+| Seed chính | 42, 123, 2024 | 42 cho bảng chính, thêm 123 cho P3 và P5 trong phân tích bổ sung |
+| Thí nghiệm E9 | 5 phần, 60 epoch | 3 phần, tối đa 12 epoch mỗi lần huấn luyện |
+
+**Cách đọc log.** P3 đã chạy đủ 12 epoch, đánh số từ 0 đến 11. Mô hình đạt Dice xác thực cao nhất tại dòng `epoch = 9`. Tham số `patience = 5` quy định thời gian chờ khi điểm xác thực không cải thiện. Xem [log P3](KETQUA/runs/P3/seed42/log.csv), [tóm tắt P3](KETQUA/runs/P3/seed42/summary.json) và [lịch tốc độ học](MANGUON/src/train.py).
+
+[Cấu hình gốc](MANGUON/configs/base.yaml) · [Cấu hình thu nhỏ](MANGUON/configs/quy_mo_thu_nho.yaml) · [Định nghĩa các mô hình](MANGUON/configs/experiments.yaml)
+
 ## Kết quả thực nghiệm
 
 ### Tám cấu hình chính
@@ -75,7 +116,7 @@ Bảng dùng [mDice trong báo cáo](KETQUA/reports/reduced_scale/means.csv) và
 - **Báo động giả** là tỷ lệ khung không có polyp mà diện tích dự đoán vượt 0,1% diện tích ảnh. Cột này tính trên 450 khung ở ngưỡng nhị phân 0,5. Giá trị thấp hơn là tốt hơn.
 - **Độ nhạy theo polyp** tính một polyp được phát hiện khi IoU đạt ít nhất 0,5. Trên ETIS, P3 phát hiện 22/68 polyp nhỏ dưới 1% diện tích ảnh và 48/50 polyp lớn trên 5%. Xem [bảng theo kích thước](KETQUA/reports/error_analysis/by_size.csv) và [các trường hợp lỗi](KETQUA/reports/error_analysis/worst_cases.csv).
 
-### Các so sánh chính
+### RQ2 và RQ3 · Kiến trúc, tiền huấn luyện và tăng cường màu
 
 Nhóm so sánh hai mô hình trên cùng ảnh, lấy mẫu lại theo cụm để ước lượng khoảng tin cậy 95% và dùng phép kiểm định hoán dấu theo cụm. Giá trị p được hiệu chỉnh Holm cho năm so sánh trong mỗi tập. Bảng dưới lấy từ [kết quả gộp ngoài](KETQUA/reports/reduced_scale/planned.csv), gồm 55 cụm.
 
@@ -87,13 +128,58 @@ Nhóm so sánh hai mô hình trên cùng ảnh, lấy mẫu lại theo cụm đ�
 | P5 − P3 | +0,001 | [−0,009 đến 0,014] | 0,821 |
 | P5 − P4 | −0,007 | [−0,020 đến 0,006] | 0,731 |
 
+[Mã phân tích](MANGUON/src/analysis/reduced_scale.py) dùng 10.000 lần bootstrap theo cụm, phân tầng theo bộ dữ liệu khi gộp. [Phép hoán dấu](MANGUON/src/stats.py) xét hết các khả năng khi có tối đa 15 cụm và dùng 20.000 lượt lấy mẫu khi số cụm lớn hơn. Trên ColonDB, khoảng tin cậy theo cụm của hiệu P3 − P2 rộng gấp 4,07 lần khoảng tính theo từng ảnh. [Bảng phân tích bổ sung](KETQUA/reports/journal/core.csv) cho phép đối chiếu các cách ước lượng.
+
 Chênh lệch lớn nhất trong năm so sánh đến từ việc dùng trọng số ImageNet cho cùng kiến trúc FPN / MiT-B0. Trao đổi màu Lab chỉ thay đổi mDice khoảng 0,001 so với P3. P4 có điểm gộp cao nhất trong bảng, nhưng năm phép so sánh trên chưa kiểm định trực tiếp P4 với P3.
 
-### Hai kiểm tra về độ tin cậy
+**Diễn giải H2.** Lợi ích quan sát được của tiền huấn luyện là +0,294 trên Kvasir-test và +0,358 trên tập gộp ngoài. C3 kiểm định riêng hiệu P3 − P2 ở từng tập. Hai ước lượng này chưa đủ để kết luận phần chênh lệch giữa hai mức tăng có ý nghĩa thống kê. Ngân sách 12 epoch cũng có thể làm bất lợi cho mô hình khởi tạo ngẫu nhiên.
+
+**Kiểm định tương đương.** Theo chương 5 của [báo cáo](BAOCAO/BaoCao.pdf), với biên ±0,02 Dice, phương pháp hai kiểm định một phía (TOST) cho kết quả tương đương trên tập gộp đối với C4 và C5. Nhóm chọn biên sau khi xem số liệu. Biên nhỏ nhất được dữ liệu hỗ trợ lần lượt là 0,012 và 0,019. Kết luận trên tập gộp không áp dụng đồng loạt cho từng bộ.
+
+### RQ4 · Chuẩn hóa màu khôi phục được bao nhiêu?
+
+Nhóm giữ nguyên mô hình P3 và điều chỉnh thống kê màu Lab của ảnh đích theo miền nguồn. Tỷ lệ phục hồi R bằng phần tăng mDice sau chuẩn hóa chia cho khoảng cách ban đầu giữa Kvasir-test và tập đích. R âm nghĩa là điểm giảm sau chuẩn hóa.
+
+| Tập đích | mDice gốc | Sau chuẩn hóa | R | Khoảng tin cậy 95% của R |
+| --- | ---: | ---: | ---: | --- |
+| ClinicDB | 0,814 | 0,809 | −0,150 | [−1,479 đến 1,244] |
+| ColonDB | 0,673 | 0,686 | 0,075 | [−0,116 đến 0,222] |
+| ETIS | 0,584 | 0,584 | 0,001 | [−0,149 đến 0,143] |
+
+Các tỷ lệ được tính trước khi làm tròn mDice. Mức phục hồi ước lượng cao nhất là khoảng 7,5% ở ColonDB. Cả ba khoảng tin cậy đều chứa 0. Trong mô hình hồi quy của P3, hệ số khoảng cách màu là −0,022 với p = 0,167. Kết quả chưa cho thấy màu toàn cục giải thích phần lớn suy giảm hiệu năng.
+
+[Dữ liệu trước và sau chuẩn hóa](KETQUA/reports/color/counterfactual.csv) · [Hồi quy](KETQUA/reports/color/regression.csv) · [Phân tích theo ảnh](KETQUA/reports/color/per_image.csv)
+
+### RQ1 · Ảnh hưởng của cách chia video
 
 **Rò rỉ giữa các khung video.** Trong [E9](KETQUA/reports/e9_leakage_summary.json), nhóm huấn luyện P9 theo hai cách chia ClinicDB, mỗi cách ba phần. Chia ngẫu nhiên từng khung cho Dice 0,873, còn chia theo chuỗi cho 0,823. Chênh lệch 0,050 có khoảng tin cậy 95% từ 0,031 đến 0,070. Các khung liền nhau có thể rất giống nhau, khiến cách chia ngẫu nhiên cho điểm cao hơn.
 
+### RQ5 · Báo động giả và bỏ sót polyp
+
 **Dấu hiệu từ thiết bị.** P3N học thêm 300 khung không có polyp. Trên 150 khung giữ riêng, tỷ lệ báo động giả của P3N tăng từ 0% lên 26% khi ô xanh ở góc ảnh được tô đen. Nhóm thử P3NM với thao tác đồng nhất màu góc ảnh ngay khi huấn luyện. Kết quả này cho thấy cần kiểm tra mức độ mô hình dựa vào đặc điểm của thiết bị. Xem [thí nghiệm che góc ảnh](KETQUA/reports/masked_negatives.json) và [bảng so sánh từng thay đổi](KETQUA/reports/ablation/ablation.csv).
+
+| Mô hình | Báo động giả trên 150 khung gốc | Sau khi tô đen ô xanh |
+| --- | ---: | ---: |
+| P3 | 64,7% | 64,7% |
+| P3N | 0,0% | 26,0% |
+| P3NM | 15,3% | 9,3% |
+
+Hai cột trên dùng cùng 150 khung giữ riêng. Trên ảnh **có polyp**, P3NM trả về mặt nạ rỗng ở 18,7% ảnh ColonDB và 21,9% ảnh ETIS, so với 5,0% và 6,1% của P3. Đánh giá riêng báo động giả sẽ bỏ qua sự đánh đổi này. Xem thêm [phân loại lỗi](KETQUA/reports/error_analysis/taxonomy.csv) và [ảnh hưởng của ngưỡng](KETQUA/reports/negatives_threshold_tradeoff.csv).
+
+## Đối chiếu hai lần huấn luyện
+
+Bốn mô hình trong demo có kết quả đánh giá riêng. Bảng dưới đặt hai lần chạy cạnh nhau trên cùng ba bộ ngoài và 450 khung âm tính.
+
+| Mô hình | mDice gộp trong báo cáo | mDice gộp khi chạy lại | Báo động giả trong báo cáo | Báo động giả khi chạy lại |
+| --- | ---: | ---: | ---: | ---: |
+| P1 | 0,693 | 0,744 | 36,9% | 51,1% |
+| P2 | 0,372 | 0,375 | 93,1% | 95,3% |
+| P3 | 0,731 | 0,739 | 63,3% | 71,1% |
+| P5 | 0,732 | 0,741 | 68,2% | 62,2% |
+
+Trong lần chạy lại, P1 cao hơn P3 khoảng 0,005 mDice. Khoảng tin cậy 95% của hiệu P1 − P3 là [−0,014 đến 0,023]. Ưu thế ban đầu của P3 so với P1 không lặp lại rõ ràng. Bộ checkpoint đi kèm không có P8 nên bảng này chỉ đối chiếu bốn mô hình đã đóng gói.
+
+[Nguồn P3 chạy lại](KETQUA/reports/reproduction/ablation_retrained/ablation_meta.json) · [Nguồn P1, P2 và P5 chạy lại](KETQUA/reports/reproduction/ablation_retrained/ablation.csv) · [Đối chiếu theo tập](KETQUA/reports/reproduction/reproduction.csv)
 
 **Giới hạn.** Bảng chính dùng một seed và ảnh 160 × 160 pixel. Chỉ P3 và P5 có thêm seed 123 trong [bảng tổng hợp nhiều seed](KETQUA/reports/reduced_scale/seed_means.csv). Một số chuỗi video được tái dựng từ ảnh. Khi diễn giải kết quả, cần tính đến cả độ bất định của cách gom cụm và khác biệt giữa các nguồn ảnh.
 
@@ -184,6 +270,20 @@ Một số ô trong notebook demo và Colab dùng tên của gói cũ. Đặt `R
 | `ket_qua_tham_chieu` | [KETQUA](KETQUA/) |
 
 Giữ `ket_qua` làm nơi ghi kết quả mới. Nếu chạy Colab, tạo liên kết `du_lieu` sau khi giải nén vì `run_all.py` tự xác định đường dẫn này.
+
+## Cấu trúc thư mục đồ án
+
+| Thư mục | Nội dung và tệp nên mở trước |
+| --- | --- |
+| [BAOCAO](BAOCAO/) | [Báo cáo](BAOCAO/BaoCao.pdf) và mã nguồn LaTeX gồm `main.tex`, bảy chương, phụ lục và tài liệu tham khảo. |
+| [CAPNHATIENDO](CAPNHATIENDO/) | [Bảng tiến độ](CAPNHATIENDO/09.CAPNHATTIENDO.xlsx) ghi phân công, nhật ký thực nghiệm và nghiệm thu. |
+| [CHECKPOINT](CHECKPOINT/) | Mỗi bộ trọng số PyTorch `.pt` có tệp `.json` cùng tên ghi kiến trúc, ngưỡng, mã SHA-256 và điểm đánh giá. |
+| [DEMO](DEMO/) | [Hướng dẫn](DEMO/README.md), giao diện HTML, mô hình ONNX, ảnh mẫu và video. |
+| [DULIEU](DULIEU/) | [Ảnh và nhãn](DULIEU/data/raw/), chỉ mục, mã băm và [cách chia tập](DULIEU/splits/). |
+| [KETQUA](KETQUA/) | [Kết quả từng lần chạy](KETQUA/runs/) và [phân tích tổng hợp](KETQUA/reports/). |
+| [MANGUON](MANGUON/) | [Chương trình điều phối](MANGUON/run_all.py), [mã mô hình](MANGUON/src/), [kiểm thử](MANGUON/tests/), notebook và ứng dụng Gradio. |
+| [SLIDE_POSTER](SLIDE_POSTER/) | [Slide thuyết trình](SLIDE_POSTER/Nhom17_Slide_Beamer.pdf) và [poster](SLIDE_POSTER/Nhom17_Poster.pdf). |
+| [TAILIEUTHAMKHAO](TAILIEUTHAMKHAO/) | [Danh mục tài liệu](TAILIEUTHAMKHAO/TaiLieuThamKhao.md) về dữ liệu, mô hình và phương pháp nghiên cứu. |
 
 ## Đối chiếu báo cáo và nhật ký
 
