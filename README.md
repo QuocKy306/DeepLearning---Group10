@@ -1,4 +1,4 @@
-# Học sâu · Nhóm 10
+# Học sâu · Nhóm 17
 
 **Trường Đại học Sài Gòn · Khoa Toán – Ứng dụng · Khoa học dữ liệu DDU1231**
 
