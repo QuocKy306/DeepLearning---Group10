@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân đoạn polyp đại tràng · Nhóm 17</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f19);--panel:light-dark(#ffffff,#1f2937);--ink:light-dark(#1f2937,#e5e7eb);--muted:light-dark(#6b7280,#9ca3af);--line:light-dark(#e5e7eb,#374151);--soft:light-dark(#f9fafb,#111827);--acc:#ea580c;--acc2:#f97316;--quote:light-dark(#d1d5db,#4b5563)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3","Source Sans Pro","Segoe UI",system-ui,-apple-system,sans-serif;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.01em;margin:6px 0 10px;font-weight:700}
+.sub{margin:0 0 18px}
+blockquote{margin:0 0 18px;padding:2px 0 2px 12px;border-left:4px solid var(--quote)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px}
+.box{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.lab{position:absolute;top:0;left:0;z-index:2;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-top:0;border-left:0;border-radius:8px 0 8px 0;padding:2px 9px}
+.tools{position:absolute;top:4px;right:6px;z-index:2;display:flex;gap:2px}
+.tools button,.nut{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:5px;width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1;padding:0}
+.stage{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage canvas{max-width:100%;max-height:100%;display:block}
+.drop{flex-direction:column;gap:6px;color:var(--muted);cursor:pointer;font-size:14px;text-align:center;padding:24px}
+.drop.over{background:color-mix(in srgb,var(--acc2) 10%,transparent)}
+.drop svg{width:28px;height:28px}
+.h320{height:320px}.h180{height:180px}.h380{height:380px}.h220{height:220px}
+.ctl{padding:12px 14px}
+.ctl label{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
+select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.num{width:72px;font:inherit;font-size:15px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:3px;background:var(--panel);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc2);height:28px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.go{width:100%;border:0;border-radius:8px;background:var(--acc);color:#fff;font-family:inherit;font-weight:600;font-size:17px;padding:11px;cursor:pointer}
+.go:hover{background:#c2410c}.go:disabled{opacity:.6;cursor:wait}
+.exh{font-size:13px;color:var(--muted);margin:-4px 0 6px}
+.ex{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ex table{width:100%;border-collapse:collapse}
+.ex th{font-weight:600;padding:9px;border-bottom:1px solid var(--line);text-align:center}
+.ex th+th,.ex td+td{border-left:1px solid var(--line)}
+.ex tr.r{cursor:pointer}.ex tr.r:nth-child(even){background:var(--soft)}.ex tr.r:hover{background:color-mix(in srgb,var(--acc2) 12%,transparent)}
+.ex td{padding:8px;text-align:center;height:92px}
+.ex img{width:76px;height:76px;object-fit:cover;border-radius:6px;border:1px solid var(--line);vertical-align:middle}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.info p{margin:0 0 12px}
+.info .wait{color:var(--muted)}
+.foot{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
+.err{color:#dc2626}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.h380{height:300px}.h320{height:260px}.h220{height:160px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Phân đoạn polyp đại tràng</h1>
+<p class="sub">Tải ảnh nội soi lên, chọn mô hình và ngưỡng, rồi bấm <b>Phân đoạn</b>.</p>
+<blockquote>Công cụ nghiên cứu, chỉ để minh họa. Không dùng để chẩn đoán hay ra quyết định lâm sàng. Mô hình chỉ được huấn luyện trên 800 ảnh Kvasir-SEG ở 160 px và chưa được thẩm định lâm sàng. Ảnh được xử lý ngay trên máy của bạn, không gửi đi đâu.</blockquote>
+<div class="cols">
+ <div class="col">
+  <div class="box"><span class="lab">Ảnh nội soi</span><div class="tools"><button id="clrImg" title="Xóa ảnh" aria-label="Xóa ảnh">×</button></div>
+   <div id="inStage" class="stage drop h320" tabindex="0"></div></div>
+  <div class="box"><span class="lab">Mặt nạ chuẩn (tùy chọn, để tính Dice)</span><div class="tools"><button id="clrGt" title="Xóa mặt nạ" aria-label="Xóa mặt nạ">×</button></div>
+   <div id="gtStage" class="stage drop h180" tabindex="0"></div></div>
+  <div class="box ctl"><label for="model">Mô hình</label><select id="model"></select></div>
+  <div class="box ctl"><div class="row"><label for="thr" style="margin:0">Ngưỡng nhị phân (báo cáo dùng 0,5)</label>
+   <span><input id="thrN" class="num" type="number" min="0.05" max="0.99" step="0.01" value="0.5"> <button id="thrR" class="nut" title="Đặt lại 0,5" aria-label="Đặt lại ngưỡng">↺</button></span></div>
+   <input id="thr" type="range" min="0.05" max="0.99" step="0.01" value="0.5"><div class="ends"><span>0.05</span><span>0.99</span></div></div>
+  <button id="go" class="go">Phân đoạn</button>
+  <div><p class="exh">☰ Ảnh mẫu (bấm một dòng để thử): Kvasir-SEG tập kiểm tra kèm nhãn, HyperKvasir không có polyp</p>
+   <div class="ex"><table><thead><tr><th>Ảnh nội soi</th><th>Mặt nạ chuẩn (tùy chọn, để tính Dice)</th></tr></thead><tbody id="exBody"></tbody></table></div></div>
+ </div>
+ <div class="col">
+  <div class="box"><span class="lab">Vùng dự đoán (đỏ) và nhãn (xanh lá)</span><div id="outStage" class="stage h380"></div></div>
+  <div class="pair">
+   <div class="box"><span class="lab">Bản đồ xác suất</span><div id="hmStage" class="stage h220"></div></div>
+   <div class="box"><span class="lab">Mặt nạ nhị phân</span><div id="mkStage" class="stage h220"></div></div>
+  </div>
+  <div id="info" class="info"></div>
+ </div>
+</div>
+<p class="foot">Nhóm 17 · Khoa Toán ứng dụng, Trường Đại học Sài Gòn · Mô hình chạy bằng ONNX Runtime Web, cùng trọng số với ứng dụng Gradio · Ảnh mẫu: Kvasir-SEG (dùng cho nghiên cứu và giáo dục), HyperKvasir (CC BY 4.0)</p>
+</div>
+<input id="fImg" type="file" accept="image/*" hidden><input id="fGt" type="file" accept="image/*" hidden>
+
+<script src="data/thu_vien/ort.wasm.min.js"></script>
+<script src="data/anh_mau.js"></script>
+<script>
+"use strict";
+// Thông tin bốn checkpoint: kích thước đầu vào, dung lượng, mDice khi đánh giá (từ file .json của checkpoint)
+const MODELS={
+ P3:{nhan:"P3: FPN / MiT-B0, ImageNet (tham chiếu)",size:160,mb:20,eval:[["kvasir_val",0.862],["kvasir_test",0.846],["clinicdb",0.814],["colondb",0.700],["etis",0.581]]},
+ P5:{nhan:"P5: P3 + trao đổi màu Lab",size:160,mb:20,eval:[["kvasir_val",0.860],["kvasir_test",0.862],["clinicdb",0.814],["colondb",0.707],["etis",0.580]]},
+ P2:{nhan:"P2: FPN / MiT-B0, khởi tạo ngẫu nhiên",size:160,mb:20,eval:[["kvasir_val",0.551],["kvasir_test",0.557],["clinicdb",0.465],["colondb",0.282],["etis",0.277]]},
+ P1:{nhan:"P1: U-Net / RegNetX-800MF (CNN)",size:160,mb:41,eval:[["kvasir_val",0.855],["kvasir_test",0.867],["clinicdb",0.817],["colondb",0.724],["etis",0.556]]}};
+// Bảng màu viridis 256 mức (giống matplotlib)
+const VIR="44015444025645045745055946075a46085c460a5d460b5e470d60470e6147106347116447136548146748166848176948186a481a6c481b6d481c6e481d6f481f70482071482173482374482475482576482677482878482979472a7a472c7a472d7b472e7c472f7d46307e46327e46337f463480453581453781453882443983443a83443b84433d84433e85423f854240864241864142874144874045884046883f47883f48893e49893e4a893e4c8a3d4d8a3d4e8a3c4f8a3c508b3b518b3b528b3a538b3a548c39558c39568c38588c38598c375a8c375b8d365c8d365d8d355e8d355f8d34608d34618d33628d33638d32648e32658e31668e31678e31688e30698e306a8e2f6b8e2f6c8e2e6d8e2e6e8e2e6f8e2d708e2d718e2c718e2c728e2c738e2b748e2b758e2a768e2a778e2a788e29798e297a8e297b8e287c8e287d8e277e8e277f8e27808e26818e26828e26828e25838e25848e25858e24868e24878e23888e23898e238a8d228b8d228c8d228d8d218e8d218f8d21908d21918c20928c20928c20938c1f948c1f958b1f968b1f978b1f988b1f998a1f9a8a1e9b8a1e9c891e9d891f9e891f9f881fa0881fa1881fa1871fa28720a38620a48621a58521a68522a78522a88423a98324aa8325ab8225ac8226ad8127ad8128ae8029af7f2ab07f2cb17e2db27d2eb37c2fb47c31b57b32b67a34b67935b77937b87838b9773aba763bbb753dbc743fbc7340bd7242be7144bf7046c06f48c16e4ac16d4cc26c4ec36b50c46a52c56954c56856c66758c7655ac8645cc8635ec96260ca6063cb5f65cb5e67cc5c69cd5b6ccd5a6ece5870cf5773d05675d05477d1537ad1517cd2507fd34e81d34d84d44b86d54989d5488bd6468ed64590d74393d74195d84098d83e9bd93c9dd93ba0da39a2da37a5db36a8db34aadc32addc30b0dd2fb2dd2db5de2bb8de29bade28bddf26c0df25c2df23c5e021c8e020cae11fcde11dd0e11cd2e21bd5e21ad8e219dae319dde318dfe318e2e418e5e419e7e419eae51aece51befe51cf1e51df4e61ef6e620f8e621fbe723fde725";
+const LUT=new Uint8Array(VIR.match(/../g).map(h=>parseInt(h,16)));
+const MAU=window.__ANH_MAU||[];
+const $=id=>document.getElementById(id);
+const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>';
+const TRONG="Kéo thả ảnh vào đây<br>— hoặc —<br>Bấm để tải lên";
+const st={img:null,gt:null,prob:null,probKey:"",sessions:{},busy:false,lai:false,imgId:0};
+
+// ---------- nạp tài nguyên nhúng (chạy được cả khi mở bằng file://) ----------
+function napScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;
+ s.onerror=()=>bad(new Error("Không nạp được "+src+". Hãy giữ nguyên cấu trúc thư mục khi giải nén."));document.head.appendChild(s)})}
+function giaiMa(b64){if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b64);
+ const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+let ortSan=null;
+function khoiDongOrt(){
+ if(ortSan)return ortSan;
+ ortSan=(async()=>{
+  if(!window.ort)throw new Error("Không nạp được ONNX Runtime (data/thu_vien/ort.wasm.min.js).");
+  await napScript("data/thu_vien/ort_wasm.js");
+  ort.env.wasm.numThreads=1;
+  ort.env.wasm.wasmBinary=giaiMa(window.__ORT_WASM).buffer;delete window.__ORT_WASM;
+  ort.env.wasm.wasmPaths={mjs:URL.createObjectURL(new Blob([window.__ORT_MJS],{type:"text/javascript"}))};
+ })();
+ ortSan.catch(()=>{ortSan=null});
+ return ortSan}
+async function getSession(name){
+ if(st.sessions[name])return st.sessions[name];
+ await khoiDongOrt();
+ info('<p class="wait">Đang nạp mô hình '+name+" ("+MODELS[name].mb+" MB), chỉ lần đầu…</p>");
+ if(!(window.__MO_HINH&&window.__MO_HINH[name]))await napScript("data/mo_hinh/"+name+".js");
+ const buf=giaiMa(window.__MO_HINH[name]);delete window.__MO_HINH[name];
+ const s=await ort.InferenceSession.create(buf.buffer,{executionProviders:["wasm"]});
+ st.sessions[name]=s;return s}
+
+// ---------- xử lý ảnh ----------
+function loadImg(src){return new Promise((ok,bad)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);ok({w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data})};im.onerror=()=>bad(new Error("Không đọc được ảnh"));im.src=src})}
+function show(stage,w,h,rgba){stage.classList.remove("drop");const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").putImageData(new ImageData(rgba,w,h),0,0);stage.replaceChildren(c)}
+function empty(stage){stage.classList.add("drop");stage.innerHTML=UP+"<span>"+TRONG+"</span>"}
+function blank(stage){stage.classList.remove("drop");stage.replaceChildren()}
+// Tái hiện đúng từng bit cv2.resize(..., INTER_LINEAR) trên ảnh uint8: hệ số điểm cố định 11 bit,
+// lượt ngang nhân nguyên, lượt dọc theo nhánh SIMD của OpenCV. Trả về CHW float trong [0,1].
+function lamTronChan(v){const r=Math.round(v);return(r-v===.5&&r%2)?r-1:r}
+function heSo(d,s){const sc=1/(d/s),idx=new Int32Array(d),i1=new Int32Array(d),a0=new Int32Array(d),a1=new Int32Array(d);
+ for(let k=0;k<d;k++){let f=Math.fround((k+.5)*sc-.5),x=Math.floor(f);f=Math.fround(f-x);
+  if(x<0){x=0;f=0}if(x>=s-1){x=s-1;f=0}
+  idx[k]=x;i1[k]=Math.min(x+1,s-1);a0[k]=lamTronChan(Math.fround(1-f)*2048);a1[k]=lamTronChan(f*2048)}
+ return{idx,i1,a0,a1}}
+function resizeLinear(im,S){const {w,h,d}=im,out=new Float32Array(3*S*S),X=heSo(S,w),Y=heSo(S,h);
+ const ngang=new Int32Array(h*S*3);
+ for(let y=0;y<h;y++)for(let x=0;x<S;x++){const p0=(y*w+X.idx[x])*4,p1=(y*w+X.i1[x])*4,q=(y*S+x)*3;
+  for(let c=0;c<3;c++)ngang[q+c]=d[p0+c]*X.a0[x]+d[p1+c]*X.a1[x]}
+ for(let y=0;y<S;y++){const r0=Y.idx[y]*S*3,r1=Y.i1[y]*S*3,b0=Y.a0[y],b1=Y.a1[y];
+  for(let x=0;x<S;x++)for(let c=0;c<3;c++){const k=x*3+c;
+   let v=((((ngang[r0+k]>>4)*b0)>>16)+(((ngang[r1+k]>>4)*b1)>>16)+2)>>2;v=v<0?0:v>255?255:v;
+   out[c*S*S+y*S+x]=v/255}}
+ return out}
+// Giống F.interpolate(mode="bilinear", align_corners=False)
+function upsample(p,S,w,h){const o=new Float32Array(w*h),sx=S/w,sy=S/h;
+ for(let y=0;y<h;y++){let fy=Math.max((y+.5)*sy-.5,0),y0=Math.min(Math.floor(fy),S-1),y1=Math.min(y0+1,S-1),ay=fy-y0;
+  for(let x=0;x<w;x++){let fx=Math.max((x+.5)*sx-.5,0),x0=Math.min(Math.floor(fx),S-1),x1=Math.min(x0+1,S-1),ax=fx-x0;
+   o[y*w+x]=(p[y0*S+x0]*(1-ax)+p[y0*S+x1]*ax)*(1-ay)+(p[y1*S+x0]*(1-ax)+p[y1*S+x1]*ax)*ay}}return o}
+function gtMask(g,w,h){const m=new Uint8Array(w*h);for(let y=0;y<h;y++){const sy=Math.min(Math.floor(y*g.h/h),g.h-1);for(let x=0;x<w;x++){const sx=Math.min(Math.floor(x*g.w/w),g.w-1),i=(sy*g.w+sx)*4;m[y*w+x]=(.299*g.d[i]+.587*g.d[i+1]+.114*g.d[i+2])>127?1:0}}return m}
+function edge(m,w,h){const e=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!m[i])continue;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h||!m[Y*w+X]){e[i]=1;dy=2;break}}}return e}
+function stroke(px,e,w,h,t,col){const r=t/2,R=Math.ceil(r);for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!e[y*w+x])continue;
+ for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){if(dx*dx+dy*dy>r*r+.01)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=(Y*w+X)*4;px[j]=col[0];px[j+1]=col[1];px[j+2]=col[2]}}}
+function components(m,w,h){const lab=new Int32Array(w*h),areas=[],stk=[];let n=0;
+ for(let i=0;i<w*h;i++){if(!m[i]||lab[i])continue;n++;let a=0;lab[i]=n;stk.push(i);
+  while(stk.length){const k=stk.pop();a++;const x=k%w,y=(k-x)/w;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const q=Y*w+X;if(m[q]&&!lab[q]){lab[q]=n;stk.push(q)}}}
+  areas.push(a)}return areas}
+
+// ---------- phân đoạn và hiển thị ----------
+function info(html){$("info").innerHTML=html}
+async function analyse(){
+ if(!st.img){info("<p>Chưa có ảnh. Tải một ảnh nội soi lên hoặc chọn một ảnh mẫu.</p>");return}
+ if(st.busy){st.lai=true;return}   // đang chạy: chạy lại với lựa chọn mới khi xong
+ st.busy=true;$("go").disabled=true;
+ const name=$("model").value,M=MODELS[name],thr=+$("thr").value,im=st.img,key=name+"|"+st.imgId;
+ try{
+  if(st.probKey!==key){const s=await getSession(name);info('<p class="wait">Đang phân đoạn…</p>');
+   await new Promise(r=>setTimeout(r,20));const S=M.size,x=new ort.Tensor("float32",resizeLinear(im,S),[1,3,S,S]);
+   const res=await s.run({x});st.prob=upsample(res.p.data,S,im.w,im.h);st.probKey=key}
+  render(name,thr)}
+ catch(e){info('<p class="err">Lỗi: '+String(e.message||e).replace(/</g,"&lt;")+"</p>")}
+ finally{st.busy=false;$("go").disabled=false;if(st.lai){st.lai=false;analyse()}}}
+function render(name,thr){const im=st.img,{w,h}=im,N=w*h,p=st.prob,M=MODELS[name];
+ const m=new Uint8Array(N);let cnt=0,pmax=0;for(let i=0;i<N;i++){if(p[i]>=thr){m[i]=1;cnt++}if(p[i]>pmax)pmax=p[i]}
+ const gt=st.gt?gtMask(st.gt,w,h):null;
+ const ov=new Uint8ClampedArray(im.d);for(let i=0;i<N;i++)if(m[i]){const j=4*i;ov[j]=Math.trunc(.55*ov[j]+.45*230);ov[j+1]=Math.trunc(.55*ov[j+1]+.45*60);ov[j+2]=Math.trunc(.55*ov[j+2]+.45*40)}
+ const t=Math.max(2,Math.round(Math.max(w,h)/250));stroke(ov,edge(m,w,h),w,h,t,[255,40,30]);if(gt)stroke(ov,edge(gt,w,h),w,h,t,[40,220,60]);
+ show($("outStage"),w,h,ov);
+ const hm=new Uint8ClampedArray(4*N),mk=new Uint8ClampedArray(4*N);
+ for(let i=0;i<N;i++){const v=Math.trunc(p[i]*255),j=4*i;hm[j]=LUT[3*v];hm[j+1]=LUT[3*v+1];hm[j+2]=LUT[3*v+2];hm[j+3]=255;const b=m[i]?255:0;mk[j]=mk[j+1]=mk[j+2]=b;mk[j+3]=255}
+ show($("hmStage"),w,h,hm);show($("mkStage"),w,h,mk);
+ const L=["<b>Mô hình:</b> "+M.nhan+", ngưỡng "+thr.toFixed(2)];
+ if(!cnt)L.push("<b>Kết quả:</b> không có vùng nào vượt ngưỡng (dự đoán rỗng).");
+ else{const a=components(m,w,h).sort((x,y)=>y-x);L.push("<b>Kết quả:</b> "+a.length+" vùng nghi polyp, tổng diện tích "+(100*cnt/N).toFixed(2)+"% ảnh; vùng lớn nhất "+(100*a[0]/N).toFixed(2)+"%.");
+  if(100*cnt/N<=.1)L.push("Diện tích ≤ 0,1% ảnh: dưới ngưỡng tính báo động giả dùng trong báo cáo.")}
+ L.push("<b>Xác suất cao nhất:</b> "+pmax.toFixed(3));
+ st.ketqua={model:name,thr,imgId:st.imgId,area:100*cnt/N,max:pmax};
+ if(gt){let I=0,G=0,U=0;for(let i=0;i<N;i++){G+=gt[i];I+=m[i]&gt[i];U+=m[i]|gt[i]}const D=(cnt+G)?2*I/(cnt+G):1,J=U?I/U:1;
+  L.push("<b>So với mặt nạ chuẩn:</b> Dice "+D.toFixed(3)+", IoU "+J.toFixed(3)+" (viền xanh lá là nhãn).");st.ketqua.dice=D;st.ketqua.iou=J}
+ L.push("<b>mDice của checkpoint khi đánh giá:</b> "+M.eval.map(([k,v])=>k+" "+v.toFixed(3)).join("; "));
+ info(L.map(s=>"<p>"+s+"</p>").join(""))}
+
+// ---------- giao diện ----------
+$("model").innerHTML=Object.entries(MODELS).map(([k,v])=>'<option value="'+k+'">'+v.nhan+"</option>").join("");
+$("exBody").innerHTML=MAU.map((x,i)=>'<tr class="r" data-i="'+i+'" tabindex="0" title="'+x.ten+'"><td><img src="'+x.anh+'" alt="'+x.ten+'"></td><td>'+(x.mat_na?'<img src="'+x.mat_na+'" alt="mặt nạ '+x.ten+'">':"")+"</td></tr>").join("");
+async function setImg(src){const im=await loadImg(src);st.img=im;st.imgId++;show($("inStage"),im.w,im.h,new Uint8ClampedArray(im.d))}
+async function setGt(src){if(!src){st.gt=null;empty($("gtStage"));return}st.gt=await loadImg(src);show($("gtStage"),st.gt.w,st.gt.h,new Uint8ClampedArray(st.gt.d))}
+async function pickExample(i){const x=MAU[i];await setImg(x.anh);await setGt(x.mat_na);analyse()}
+$("exBody").addEventListener("click",e=>{const r=e.target.closest("tr.r");if(r)pickExample(+r.dataset.i)});
+$("exBody").addEventListener("keydown",e=>{const r=e.target.closest("tr.r");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickExample(+r.dataset.i)}});
+function wire(stage,input,setter){stage.addEventListener("click",()=>{if(stage.classList.contains("drop"))input.click()});
+ stage.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&stage.classList.contains("drop")){e.preventDefault();input.click()}});
+ stage.addEventListener("dragover",e=>{e.preventDefault();stage.classList.add("over")});stage.addEventListener("dragleave",()=>stage.classList.remove("over"));
+ stage.addEventListener("drop",e=>{e.preventDefault();stage.classList.remove("over");const f=e.dataTransfer.files[0];if(f)setter(URL.createObjectURL(f))});
+ input.addEventListener("change",()=>{const f=input.files[0];if(f)setter(URL.createObjectURL(f));input.value=""})}
+const baoLoi=e=>info('<p class="err">'+e.message+"</p>");
+wire($("inStage"),$("fImg"),src=>setImg(src).catch(baoLoi));
+wire($("gtStage"),$("fGt"),src=>setGt(src).catch(baoLoi));
+$("clrImg").onclick=()=>{st.img=null;st.probKey="";empty($("inStage"))};
+$("clrGt").onclick=()=>setGt(null);
+$("go").onclick=analyse;
+const syncThr=v=>{v=Math.min(.99,Math.max(.05,+v||.5));$("thr").value=v;$("thrN").value=(+v).toFixed(2)};
+$("thr").addEventListener("input",()=>$("thrN").value=(+$("thr").value).toFixed(2));
+$("thr").addEventListener("change",analyse);
+$("thrN").addEventListener("change",()=>{syncThr($("thrN").value);analyse()});
+$("thrR").onclick=()=>{syncThr(.5);analyse()};
+$("model").addEventListener("change",()=>{if(st.img)analyse()});
+empty($("inStage"));empty($("gtStage"));blank($("outStage"));blank($("hmStage"));blank($("mkStage"));
+if(MAU.length)pickExample(0);
+else info('<p class="err">Không nạp được ảnh mẫu (data/anh_mau.js). Vẫn có thể tự tải ảnh lên.</p>');
+window.__dashboard=st;
+</script>
+</body>
+</html>

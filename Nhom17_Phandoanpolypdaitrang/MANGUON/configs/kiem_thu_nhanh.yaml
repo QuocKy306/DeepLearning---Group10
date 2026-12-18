@@ -1,0 +1,13 @@
+# Chế độ chạy nhanh của run_all.py (--nhanh): đi qua mọi bước với 1 epoch, ảnh 64 px, ít mẫu bootstrap.
+# Chỉ để kiểm tra quy trình chạy thông; số liệu KHÔNG dùng để báo cáo.
+image_size: 64
+batch_size: 8
+num_workers: 0
+max_epochs: 1
+patience: 1
+warmup_epochs: 0
+amp: false
+seeds: [42]
+extra_seeds: {}
+stats: {bootstrap: 300, permutations: 500}
+e9: {folds: 3, epochs: 1, seed: 42, lr_from: P3}

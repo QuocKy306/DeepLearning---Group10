@@ -1,0 +1,46 @@
+{
+  "name": "P2_seed42",
+  "exp": "P2",
+  "seed": 42,
+  "arch": "FPN",
+  "encoder": "mit_b0",
+  "pretrained_init": false,
+  "appearance": "none",
+  "image_size": 160,
+  "threshold": 0.5,
+  "best_epoch": 10,
+  "best_val_dice": 0.5511836409568787,
+  "n_params": 5075425,
+  "split_sha256": "e06c14117574fa6fb769a22b85fd6d49f8465ebbb3872df26993b64d275df273",
+  "sha256": "11dfb5e52b199961e8f187111e4069d19ede46e7db62166dc14b4eb0dfd6abc8",
+  "eval": {
+    "kvasir_val": {
+      "mdice": 0.5512434287410766,
+      "miou": 0.43210093451666565,
+      "empty_pred_rate": 0.0
+    },
+    "kvasir_test": {
+      "mdice": 0.5565944846350986,
+      "miou": 0.4290940125837854,
+      "empty_pred_rate": 0.0
+    },
+    "clinicdb": {
+      "mdice": 0.46490735099722175,
+      "miou": 0.3533680953355802,
+      "empty_pred_rate": 0.029411764705882353
+    },
+    "colondb": {
+      "mdice": 0.2823383924551989,
+      "miou": 0.20530932328499768,
+      "empty_pred_rate": 0.10789473684210527
+    },
+    "etis": {
+      "mdice": 0.27672405713156084,
+      "miou": 0.20176701555967347,
+      "empty_pred_rate": 0.00510204081632653
+    },
+    "negatives": {
+      "fp_frame_rate": 0.9533333333333334
+    }
+  }
+}

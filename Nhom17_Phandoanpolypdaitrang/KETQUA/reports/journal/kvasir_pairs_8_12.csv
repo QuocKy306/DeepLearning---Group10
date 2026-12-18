@@ -1,0 +1,13 @@
+d,a,b,split_a,split_b,cross
+8,cju5fydrud94708507vo6oy21,cju7avvi51iox0817ym55y6tt,train,train,False
+10,cju17r8il13910799dr2wme2e,cju88q6h6obpd0871ckmiabbo,train,train,False
+10,cju17r8il13910799dr2wme2e,cju89z6pqpqfx0817mfv8ixjc,train,val,True
+10,cju34xspwzenf0993cyzajv9n,cju89z6pqpqfx0817mfv8ixjc,train,val,True
+11,cju5jx7jzf7c90871c2i9aiov,cjyzl833ndne80838pzuq6ila,train,train,False
+11,cju88q6h6obpd0871ckmiabbo,cju89z6pqpqfx0817mfv8ixjc,train,val,True
+12,cju14hjh2ob2o0835ouz3r5aa,cju42m60jlpcm08186kqppzqv,test,train,True
+12,cju17r8il13910799dr2wme2e,cju34xspwzenf0993cyzajv9n,train,train,False
+12,cju1fm3id6gl50801r3fok20c,cju33w4sdcivk0855x879zht7,train,train,False
+12,cju2igw4gvxds0878808qj398,cju5i39mreass0817au8p22zy,train,val,True
+12,cju7dmlgf2ebw0871ieqas5fh,cju8b7aqtr4a00987coba14b7,train,train,False
+12,cju89z6pqpqfx0817mfv8ixjc,cju8b7aqtr4a00987coba14b7,val,train,True

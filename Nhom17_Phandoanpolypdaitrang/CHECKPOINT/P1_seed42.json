@@ -1,0 +1,46 @@
+{
+  "name": "P1_seed42",
+  "exp": "P1",
+  "seed": 42,
+  "arch": "Unet",
+  "encoder": "timm-regnetx_008",
+  "pretrained_init": true,
+  "appearance": "none",
+  "image_size": 160,
+  "threshold": 0.5,
+  "best_epoch": 10,
+  "best_val_dice": 0.8510082960128784,
+  "n_params": 10171505,
+  "split_sha256": "e06c14117574fa6fb769a22b85fd6d49f8465ebbb3872df26993b64d275df273",
+  "sha256": "926afb0bdb8f7e05064c67a0ebcb13bf88f0bc50364547e543452ebe4dc6d115",
+  "eval": {
+    "kvasir_val": {
+      "mdice": 0.8546816061300376,
+      "miou": 0.7821352198502215,
+      "empty_pred_rate": 0.01
+    },
+    "kvasir_test": {
+      "mdice": 0.8665875176189259,
+      "miou": 0.7972589844077913,
+      "empty_pred_rate": 0.0
+    },
+    "clinicdb": {
+      "mdice": 0.817219287329134,
+      "miou": 0.7332120347177411,
+      "empty_pred_rate": 0.00980392156862745
+    },
+    "colondb": {
+      "mdice": 0.7243539957678987,
+      "miou": 0.6364649144212408,
+      "empty_pred_rate": 0.05263157894736842
+    },
+    "etis": {
+      "mdice": 0.5564747843723908,
+      "miou": 0.48261367791250087,
+      "empty_pred_rate": 0.07142857142857142
+    },
+    "negatives": {
+      "fp_frame_rate": 0.5111111111111111
+    }
+  }
+}

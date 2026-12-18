@@ -1,0 +1,9 @@
+# Đường dẫn dữ liệu đóng kèm trong thư mục du_lieu/ (tính từ POLYP_WORKDIR).
+# Kvasir-SEG dùng bản thu nhỏ cạnh dài 384 px do scripts/make_k384.py sinh từ data/raw/kvasir_seg.
+datasets:
+  kvasir:   {images: data/raw/kvasir_seg_384/images, masks: data/raw/kvasir_seg_384/masks, role: source, unit: cụm ảnh gần trùng}
+  clinicdb: {images: data/raw/cvc_clinicdb/images, masks: data/raw/cvc_clinicdb/masks, role: external, unit: chuỗi video (tái dựng)}
+  colondb:  {images: data/raw/cvc_colondb/images, masks: data/raw/cvc_colondb/masks, role: external, unit: cụm tái dựng, version: "380 ảnh (gói PraNet)"}
+  etis:     {images: data/raw/etis_laribpolypdb/images, masks: data/raw/etis_laribpolypdb/masks, role: external, unit: cụm tái dựng}
+  cvc300:   {images: data/raw/cvc_300/images, masks: data/raw/cvc_300/masks, role: check, unit: cụm tái dựng}
+  negatives: {images: data/raw/hyperkvasir_khong_polyp/images, masks: null, role: negatives, unit: cụm tái dựng, version: "HyperKvasir: cecum, retroflex-rectum, bbps-2-3 (150 ảnh mỗi lớp)"}

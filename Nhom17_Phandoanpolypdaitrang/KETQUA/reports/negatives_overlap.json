@@ -1,0 +1,30 @@
+{
+  "kvasir": {
+    "min": 12,
+    "n_le8": 0,
+    "n_le11": 0,
+    "n_le14": 10,
+    "imgs_le11": 0
+  },
+  "clinicdb": {
+    "min": 16,
+    "n_le8": 0,
+    "n_le11": 0,
+    "n_le14": 0,
+    "imgs_le11": 0
+  },
+  "colondb": {
+    "min": 14,
+    "n_le8": 0,
+    "n_le11": 0,
+    "n_le14": 3,
+    "imgs_le11": 0
+  },
+  "etis": {
+    "min": 17,
+    "n_le8": 0,
+    "n_le11": 0,
+    "n_le14": 0,
+    "imgs_le11": 0
+  }
+}

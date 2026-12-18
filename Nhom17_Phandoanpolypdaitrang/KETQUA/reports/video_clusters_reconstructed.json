@@ -1,0 +1,30 @@
+{
+  "colondb": {
+    "threshold": 45.4,
+    "segments": 22,
+    "n_clusters": 9,
+    "median": 15.0,
+    "max": 106
+  },
+  "colondb_sens": {
+    "threshold": 45.4,
+    "segments": 22,
+    "n_clusters": 9,
+    "median": 15.0,
+    "max": 106
+  },
+  "etis": {
+    "threshold": 55.6,
+    "segments": 20,
+    "n_clusters": 17,
+    "median": 6.0,
+    "max": 35
+  },
+  "etis_sens": {
+    "threshold": 55.6,
+    "segments": 20,
+    "n_clusters": 17,
+    "median": 6.0,
+    "max": 35
+  }
+}

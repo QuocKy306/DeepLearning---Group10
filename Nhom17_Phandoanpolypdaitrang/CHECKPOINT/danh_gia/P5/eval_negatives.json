@@ -1,0 +1,10 @@
+{
+  "n_images": 450,
+  "fp_frame_rate": 0.6222222222222222,
+  "fp_components_per_image": 1.1177777777777778,
+  "exp": "P5",
+  "seed": 42,
+  "set": "negatives",
+  "color_norm": "none",
+  "checkpoint_sha256": "93c8829241a21be47afec5b715d9ce32c14e591137e56dd5ec5477620e619cee"
+}

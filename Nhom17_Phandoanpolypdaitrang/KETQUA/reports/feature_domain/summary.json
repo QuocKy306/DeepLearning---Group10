@@ -1,0 +1,26 @@
+{
+  "P1": {
+    "domain_bal_acc": 0.9342085430663494,
+    "feat_dim": 672,
+    "cpu_fps_1thread": 23.33675235930875,
+    "train_minutes_cpu": 22.31017963886261
+  },
+  "P2": {
+    "domain_bal_acc": 0.943388829215897,
+    "feat_dim": 256,
+    "cpu_fps_1thread": 28.891435247131646,
+    "train_minutes_cpu": 13.597204526265463
+  },
+  "P3": {
+    "domain_bal_acc": 0.8015532528800995,
+    "feat_dim": 256,
+    "cpu_fps_1thread": 29.66152318632472,
+    "train_minutes_cpu": 13.511138037840526
+  },
+  "P5": {
+    "domain_bal_acc": 0.7855398826197146,
+    "feat_dim": 256,
+    "cpu_fps_1thread": 25.057884656055574,
+    "train_minutes_cpu": 15.22753220796585
+  }
+}

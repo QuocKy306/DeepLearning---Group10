@@ -1,0 +1,25 @@
+# conda env create -f environment.yml && conda activate polyp-nhom17
+name: polyp-nhom17
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch>=2.1
+  - torchvision>=0.16
+  - numpy>=1.24
+  - pandas>=2.0
+  - scipy>=1.10
+  - scikit-learn>=1.3
+  - statsmodels>=0.14
+  - matplotlib>=3.7
+  - pyyaml>=6.0
+  - tqdm>=4.65
+  - jupyterlab
+  - pip
+  - pip:
+      - segmentation-models-pytorch==0.3.4
+      - timm==0.9.7
+      - albumentations==1.4.18
+      - opencv-python-headless>=4.8
+      - gradio>=4.0
