@@ -84,7 +84,7 @@ Chín notebook được chia thành bốn phần. Bắt đầu với [kiểm tra
 
 ## Nhật ký GitHub
 
-Tên **Nhóm 10** xuất hiện trong một số tệp và commit đầu kỳ. Nhóm dùng **Nhóm 17** cho bản nộp cuối kỳ. Có thể xem lại [toàn bộ phiên bản ngày 03/12](https://github.com/QuocKy306/DeepLearning---Group10/tree/15043161ff2b1876a35eb2bca36cded04131cdbe/Nhom10_polyp_full) ngay cả khi thư mục cũ đã được gỡ khỏi nhánh chính.
+Đầu kỳ nhóm chưa được phân nhóm nên nhóm để tên là **Nhóm 10** để thuận tiện nộp Bài Tập Lớn và ghi vào báo cáo. Nhóm dùng **Nhóm 17** cho bản nộp cuối kỳ sau khi đã được phân nhóm. Có thể xem lại [toàn bộ phiên bản ngày 03/12](https://github.com/QuocKy306/DeepLearning---Group10/tree/15043161ff2b1876a35eb2bca36cded04131cdbe/Nhom10_polyp_full) .
 
 | Ngày | Nội dung | Commit |
 | --- | --- | --- |
